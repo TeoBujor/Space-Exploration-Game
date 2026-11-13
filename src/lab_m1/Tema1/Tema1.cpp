@@ -1,0 +1,436 @@
+#include "lab_m1/Tema1/Tema1.h"
+#include "Backend.h"
+
+#include <vector>
+#include <iostream>
+
+#include "lab_m1/Tema1/transform2D.h"
+#include "lab_m1/Tema1/desene.h"
+
+using namespace std;
+using namespace m1;
+using namespace desene;
+
+
+/*
+ *  To find out more about `FrameStart`, `Update`, `FrameEnd`
+ *  and the order in which they are called, see `world.cpp`.
+ */
+
+
+Tema1::Tema1()
+{
+}
+
+
+Tema1::~Tema1()
+{
+}
+
+
+void Tema1::Init()
+{
+    glm::ivec2 resolution = window->GetResolution();
+    auto camera = GetSceneCamera();
+    camera->SetOrthographic(0, (float)resolution.x, 0, (float)resolution.y, 0.01f, 400);
+    camera->SetPosition(glm::vec3(0, 0, 50));
+    camera->SetRotation(glm::vec3(0, 0, 0));
+    camera->Update();
+    GetCameraInput()->SetActive(false);
+
+
+    mijlocX = window->GetResolution().x / 2.0;
+
+    y_player_hand = 110;
+    y_computer_hand = 500;
+
+    x_min_player = window->GetResolution().x / 10;
+    x_max_player = x_min_player * 9;
+    
+    y_min_player = window->GetResolution().y / 6 * 2;
+    y_max_player = window->GetResolution().y / 6 * 3;
+
+    glm::vec3 default_corner = glm::vec3(0, 0, 0);
+    glm::vec3 player_table_pos = glm::vec3(x_min_player, y_min_player, 0);
+    glm::vec3 computer_table_pos = glm::vec3(x_min_player, y_max_player, 0);
+    
+    Mesh* life_unit = desene::CreateRectangle("life_unit", default_corner,
+        latime_carte / 10, latime_carte / 10, glm::vec3(0, 0.5, 0), true);
+    AddMeshToList(life_unit);
+
+    Mesh* attack_unit = desene::CreateRectangle("attack_unit", default_corner,
+        latime_carte / 10, latime_carte / 10, glm::vec3(0.5, 0, 0), true);
+    AddMeshToList(attack_unit);
+
+    // as putea sa afisez mana separat daca nu mai incape pe carte
+    Mesh* mana_unit = desene::CreateRectangle("mana_unit", default_corner,
+        latime_carte / 10, latime_carte / 10, glm::vec3(0, 0.15, 0.99), true);
+    AddMeshToList(mana_unit);
+    Mesh* mana_unit_used = desene::CreateRectangle("mana_unit_used", default_corner,
+        latime_carte / 10, latime_carte / 10, glm::vec3(1, 1, 1), true);
+    AddMeshToList(mana_unit_used);
+    Mesh* mana_unit_blocked = desene::CreateRectangle("mana_unit_blocked", default_corner,
+        latime_carte / 10, latime_carte / 10, glm::vec3(0, 0, 0), true);
+    AddMeshToList(mana_unit_blocked);
+
+
+    Mesh* player_table = desene::CreateRectangle("player_table", player_table_pos,
+        x_max_player - x_min_player, y_max_player - y_min_player, glm::vec3(0, 0.7, 0), true);
+    AddMeshToList(player_table);
+
+    Mesh* computer_table = desene::CreateRectangle("computer_table", computer_table_pos, 
+        x_max_player - x_min_player, y_max_player - y_min_player, glm::vec3(0.7, 0, 0), true);
+    AddMeshToList(computer_table);
+
+    // adaug cate un Mesh pentru fiecare tip de carte
+    Mesh* carte1 = desene::Carte1("carte1", default_corner, true);
+    AddMeshToList(carte1);
+    Mesh* carte2 = desene::Carte2("carte2", default_corner, true);
+    AddMeshToList(carte2);
+    Mesh* carte3 = desene::Carte3("carte3", default_corner, true);
+    AddMeshToList(carte3);
+    Mesh* carte4 = desene::Carte4("carte4", default_corner, true);
+    AddMeshToList(carte4);
+    Mesh* carte5 = desene::Carte5("carte5", default_corner, true);
+    AddMeshToList(carte5);
+
+    Mesh* carte_intoarsa = desene::CreateRectangle("carte_intoarsa", default_corner, desene::latime_carte, desene::lungime_carte, glm::vec3(0.4, 0.4, 0.4), true);
+    AddMeshToList(carte_intoarsa);
+
+    Backend backend;
+
+}
+
+
+void Tema1::FrameStart()
+{
+    // Clears the color buffer (using the previously set color) and depth buffer
+    glClearColor(0, 0.3, 0, 1);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    glm::ivec2 resolution = window->GetResolution();
+    // Sets the screen area where to draw
+    glViewport(0, 0, resolution.x, resolution.y);
+}
+
+
+void Tema1::Update(float deltaTimeSeconds)
+{
+
+    // afisare carti; chestia pe care o afisezi aici prima va ramane in prim plan
+    int x;
+    if (backend.player_hand.size() <= 8)
+        x = mijlocX - (backend.player_hand.size() / 2.0) * (latime_carte * 1.4);
+    else
+        x = mijlocX - 4 * (latime_carte * 1.4);
+    // distanta dintre oricare doua carti va fi de latime_carte * 0.
+    // asta e un offset pentru ca eu aloc blocului alea mari de latime x 1.4
+    // iar prima carte s-ar desenea fix in stanga blocului fara acest offset
+    // si toate celelalte
+    x += latime_carte * 0.2;
+
+    int i = 0;
+    for (Carte &carte : backend.player_hand) {
+        // afiseaza cartea unde ii este locul pe baza lungimii vectorului
+        
+        modelMatrix = glm::mat3(1);
+        
+        i ++;
+        if (selected == i) {
+            // urmareste mouseul
+            modelMatrix *= transform2D::Translate(selectedX, selectedY);
+
+            // fa-o putin mai mare
+            modelMatrix *= transform2D::Translate(-latime_carte / 2, -lungime_carte / 2);
+            modelMatrix *= transform2D::Scale(1.3, 1.3);
+            modelMatrix *= transform2D::Translate(latime_carte / 2, lungime_carte / 2);
+        }
+        else {
+            if (abs(carte.x - x) > 10 || abs(carte.y - 10) > y_player_hand) {
+                carte.x -= ((carte.x - x) / 5);// *deltaTimeSeconds;
+                carte.y -= ((carte.y - y_player_hand) / 5);// *deltaTimeSeconds;
+
+                modelMatrix *= transform2D::Translate(carte.x, carte.y);
+            }
+            else {
+                modelMatrix *= transform2D::Translate(x, y_player_hand);
+                carte.x = x;
+                carte.y = y_player_hand;
+            }
+        }
+        
+
+        // unitatile de viata si atac
+        glm::mat3 modelMatrixUnits;
+        for (int unitate = 0; unitate < carte.attack; unitate++) {
+            modelMatrixUnits = modelMatrix;
+            modelMatrixUnits *= transform2D::Translate(
+                latime_carte * 0.05 + unitate * latime_carte * (0.1 + 0.05), 
+                lungime_carte * 0.75);
+            RenderMesh2D(meshes["attack_unit"], shaders["VertexColor"], modelMatrixUnits);
+
+        }
+        for (int unitate = 0; unitate < carte.attack; unitate++) {
+            modelMatrixUnits = modelMatrix;
+            modelMatrixUnits *= transform2D::Translate(
+                latime_carte * 0.05 + unitate * latime_carte * (0.1 + 0.05),
+                lungime_carte * 0.4);
+            RenderMesh2D(meshes["life_unit"], shaders["VertexColor"], modelMatrixUnits);
+
+        }
+
+        // switch cu tipul cartii 
+        switch (carte.tip) {
+            case 1:
+                RenderMesh2D(meshes["carte1"], shaders["VertexColor"], modelMatrix);
+                break;
+            case 2:
+                RenderMesh2D(meshes["carte2"], shaders["VertexColor"], modelMatrix);
+                break;
+            case 3:
+                RenderMesh2D(meshes["carte3"], shaders["VertexColor"], modelMatrix);
+                break;
+            case 4:
+                RenderMesh2D(meshes["carte4"], shaders["VertexColor"], modelMatrix);
+                break;
+            case 5:
+                RenderMesh2D(meshes["carte5"], shaders["VertexColor"], modelMatrix);
+                break;
+        }
+        x += latime_carte * 1.4;
+    }
+
+
+    if (backend.computer_hand.size() <= 8)
+        x = mijlocX - (backend.computer_hand.size() / 2.0) * (latime_carte * 1.4);
+    else
+        x = mijlocX - 4 * (latime_carte * 1.4);
+
+    x += latime_carte * 0.2;
+
+    for (Carte carte : backend.computer_hand) {
+        
+        modelMatrix = glm::mat3(1);
+        modelMatrix *= transform2D::Translate(x, y_computer_hand);
+
+        // afiseaza cartea unde ii este locul pe baza lungimii vectorului
+        RenderMesh2D(meshes["carte_intoarsa"], shaders["VertexColor"], modelMatrix);
+        x += latime_carte * 1.4;
+    }
+
+
+    if (backend.player_table.size() <= 8)
+        x = mijlocX - (backend.player_table.size() / 2.0) * (latime_carte * 1.4);
+    else
+        x = mijlocX - 4 * (latime_carte * 1.4);
+
+    x += latime_carte * 0.2;
+
+    i = 0;
+    for (Carte carte : backend.player_table) {
+        // afiseaza cartea unde ii este locul pe baza lungimii vectorului
+
+        modelMatrix = glm::mat3(1);
+
+        i++;
+        
+        modelMatrix *= transform2D::Translate(x, y_min_player + 10);
+
+
+        // unitatile de viata si atac
+        glm::mat3 modelMatrixUnits;
+        for (int unitate = 0; unitate < carte.attack; unitate++) {
+            modelMatrixUnits = modelMatrix;
+            modelMatrixUnits *= transform2D::Translate(
+                latime_carte * 0.05 + unitate * latime_carte * (0.1 + 0.05),
+                lungime_carte * 0.75);
+            RenderMesh2D(meshes["attack_unit"], shaders["VertexColor"], modelMatrixUnits);
+        }
+        for (int unitate = 0; unitate < carte.attack; unitate++) {
+            modelMatrixUnits = modelMatrix;
+            modelMatrixUnits *= transform2D::Translate(
+                latime_carte * 0.05 + unitate * latime_carte * (0.1 + 0.05),
+                lungime_carte * 0.4);
+            RenderMesh2D(meshes["life_unit"], shaders["VertexColor"], modelMatrixUnits);
+        }
+
+        // switch cu tipul cartii 
+        switch (carte.tip) {
+        case 1:
+            RenderMesh2D(meshes["carte1"], shaders["VertexColor"], modelMatrix);
+            break;
+        case 2:
+            RenderMesh2D(meshes["carte2"], shaders["VertexColor"], modelMatrix);
+            break;
+        case 3:
+            RenderMesh2D(meshes["carte3"], shaders["VertexColor"], modelMatrix);
+            break;
+        case 4:
+            RenderMesh2D(meshes["carte4"], shaders["VertexColor"], modelMatrix);
+            break;
+        case 5:
+            RenderMesh2D(meshes["carte5"], shaders["VertexColor"], modelMatrix);
+            break;
+        }
+        x += latime_carte + 40;
+    }
+
+    // stack-urile intoarse cu fata in jos
+    if (backend.player_stack.size() > 0) {
+        modelMatrix = glm::mat3(1);
+        modelMatrix *= transform2D::Translate(1280 - latime_carte - 10, 10);
+        RenderMesh2D(meshes["carte_intoarsa"], shaders["VertexColor"], modelMatrix);
+    }
+    if (backend.computer_stack.size() > 0) {
+        modelMatrix = glm::mat3(1);
+        modelMatrix *= transform2D::Translate(1280 - latime_carte - 10, 550);
+        RenderMesh2D(meshes["carte_intoarsa"], shaders["VertexColor"], modelMatrix);
+    }
+
+
+    // desenez mana
+    for (int j = 1; j <= 10; j++) {
+        modelMatrix = glm::mat3(1);
+
+        modelMatrix *= transform2D::Translate(j * (latime_carte / 5 + 10), 50);
+        modelMatrix *= transform2D::Scale(2, 3);
+        modelMatrix *= transform2D::Rotate(45);
+
+        if (j <= backend.player_mana) {
+            RenderMesh2D(meshes["mana_unit"], shaders["VertexColor"], modelMatrix);
+            continue;
+        }
+        if (j > backend.player_mana && j <= backend.max_mana) {
+            RenderMesh2D(meshes["mana_unit_used"], shaders["VertexColor"], modelMatrix);
+        }
+        if (j > backend.max_mana) {
+            RenderMesh2D(meshes["mana_unit_blocked"], shaders["VertexColor"], modelMatrix);
+        }
+    }
+    
+
+    // afisare tabla
+    modelMatrix = glm::mat3(1);
+    RenderMesh2D(meshes["player_table"], shaders["VertexColor"], modelMatrix);
+    RenderMesh2D(meshes["computer_table"], shaders["VertexColor"], modelMatrix);
+    
+    
+
+}
+
+
+void Tema1::FrameEnd()
+{
+}
+
+
+/*
+ *  These are callback functions. To find more about callbacks and
+ *  how they behave, see `input_controller.h`.
+ */
+
+
+void Tema1::OnInputUpdate(float deltaTime, int mods)
+{
+
+    // masina
+    //if (window->KeyHold(GLFW_KEY_D)) {
+    //    unghi_masina -= deltaTime * 2;
+    //}
+}
+
+
+void Tema1::OnKeyPress(int key, int mods)
+{
+    // Add key press event
+}
+
+
+void Tema1::OnKeyRelease(int key, int mods)
+{
+    // Add key release event
+}
+
+
+void Tema1::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY)
+{
+    // Add mouse move event
+
+    // cand modific marimea ecranului se modifica si marimea cartilor 
+    // (se modifica doa vizual, nu si logic)
+    // selectedX si selectetY ar trebui sa fie un fel de coordonate logice
+    // care trebuie sa se incadreze in ecranul "logic" default (1280, 720)
+    // iar redimensionarea aia automata a ecranului (pe care nu o fac eu)
+    // se va ocupa sa deseneze bine cartea
+
+    selectedX = mouseX * 1280 / window->GetResolution().x 
+        -(latime_carte * window->GetResolution().x / 1280) / 2;
+    selectedY = - mouseY * 720 / window->GetResolution().y + 720
+        - (lungime_carte * window->GetResolution().y / 720) / 2;
+    cout << mouseX << " " << mouseY << "\n";
+
+}
+
+
+void Tema1::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods)
+{
+    // Add mouse button press event
+    
+    if (window->GetResolution().y - mouseY < 
+        lungime_carte * window->GetResolution().y / 720 + y_player_hand &&
+        window->GetResolution().y - mouseY > y_player_hand * window->GetResolution().y / 720) {
+
+        // asta e pozitia logica pe care o va avea cartea cu indexul i:
+        // x_i = mijlocX - (backend.player_hand.size() / 2.0 - i) * (latime_carte * 1.4);
+        // i = backend.player_hand.size() / 2.0 - (mijlocX - x_i) / (latime_carte * 1.4);
+        // dar cand maresc ecranul dimensiunile cartii se modifica
+        selected = (backend.player_hand.size() / 2.0) - 
+            (window->GetResolution().x / 2.0 - mouseX) / 
+            (latime_carte * 1.4 * window->GetResolution().x / 1280);
+        selected++;
+    }
+    else
+        selected = -1;
+    
+    cout << "selected = " << selected << "\n";
+    //cout << window->GetResolution().x << " " << window->GetResolution().y << "\n";
+    cout << mouseX << " " << mouseY << "\n";
+}
+
+
+void Tema1::OnMouseBtnRelease(int mouseX, int mouseY, int button, int mods)
+{
+    // Add mouse button release event
+    
+    // daca nu aveam nimic selectat
+    if (selected < 0)
+        return;
+
+    // pun jos o carte selectata
+    if (mouseX < x_min_player * window->GetResolution().x / 1280 
+        || mouseX > x_max_player * window->GetResolution().x / 1280 ||
+        window->GetResolution().y - mouseY < y_min_player * window->GetResolution().y / 720 ||
+        window->GetResolution().y - mouseY > y_max_player * window->GetResolution().y / 720) {
+        // i-am dat drumul in exterior
+        backend.player_hand.at(selected - 1).x = selectedX;
+        backend.player_hand.at(selected - 1).y = selectedY;
+    }
+    else {
+        // i-am dat drumul in interior
+        backend.player_table.push_back(backend.player_hand.at(selected - 1));
+        backend.player_hand.erase(backend.player_hand.begin() + selected - 1);
+    }
+    selected = -1;
+
+}
+
+
+void Tema1::OnMouseScroll(int mouseX, int mouseY, int offsetX, int offsetY)
+{
+}
+
+
+void Tema1::OnWindowResize(int width, int height)
+{
+
+}
