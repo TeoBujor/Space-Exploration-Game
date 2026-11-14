@@ -35,11 +35,13 @@ namespace m1
         int mijlocX, mijlocY;
         int x_min_player, x_max_player;
         int y_min_player, y_max_player;
-        int y_player_hand, y_computer_hand;
+        
+        int x_player_hand, y_player_hand,  y_computer_hand;
+        int x_first_card_player, x_first_card_computer;
 
         Backend backend;
-        int selected;
+        int selected, selected_table;
         int selectedX, selectedY;
-        int movingX, movingY;
+
     };
 }   // namespace m1

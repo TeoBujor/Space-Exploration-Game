@@ -10,5 +10,7 @@ public:
 	int tip;
 	int attack, life, mana;
 	float R, G, B;
-	int x, y;
+	float x, y;
+
+	bool attack_available;
 };

@@ -11,8 +11,16 @@ public:
 	Backend();
 	~Backend();
 
-	
-	int player_mana = 4, computer_mana, max_mana = 7;
+	void next_round();
+	void computer_move();
+	void attack(int player_card_index, int computer_card_index);
+	void attack_computer_hero(int player_card_index);
+
+	void attack(int player_card_index, Carte carte);
+
+
+	int player_mana, computer_mana, max_mana;
+	int runda;
 
 	// vectori cu carti
 	Carte player_hero, computer_hero;

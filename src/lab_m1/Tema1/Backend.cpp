@@ -1,11 +1,18 @@
 #include "Backend.h"
+#include "lab_m1/Tema1/desene.h"
+#include <iostream>
+
+ using namespace desene; 
 
 Backend::Backend() {
 	int i;
 	Carte* temp; // = new Carte(0);
 	
-	// initializez pachetele
-	
+	player_mana = 1;
+	computer_mana = 1;
+	max_mana = 1;
+	runda = 1;
+
 
 	// initializez mainile
 	for (i = 1; i <= 5; i++) {
@@ -23,10 +30,79 @@ Backend::Backend() {
 		computer_stack.push_back(*temp);
 	}
 
+	player_hero = *(new Carte(0));
+	computer_hero = *(new Carte(0));
+
 
 }
 
 
 Backend::~Backend() {
 
+}
+
+
+void Backend::attack(int player_card_index, int computer_card_index) {
+	Carte &player_card = player_table.at(player_card_index - 1);
+	Carte &computer_card = computer_table.at(computer_card_index - 1);
+	
+	computer_card.life -= player_card.attack;
+	player_card.life -= computer_card.attack;
+	
+	if (player_card.life <= 0)
+		player_table.erase(player_table.begin() + player_card_index - 1);
+
+	if (computer_card.life <= 0)
+		computer_table.erase(computer_table.begin() + computer_card_index - 1);
+
+}
+
+
+void Backend::attack_computer_hero(int player_card_index) {
+	Carte& player_card = player_table.at(player_card_index - 1);
+	computer_hero.life -= player_card.attack;
+	if (computer_hero.life <= 0)
+		std::cout << "eroul a fost omorat";
+}
+
+
+
+void Backend::next_round() {
+	Carte temp = computer_stack.back(); computer_stack.pop_back();
+	temp.x = x_player_stack;
+	temp.y = y_computer_stack;
+	computer_hand.push_back(temp);
+
+	computer_move();
+
+	// copmuterul si-a finalizat runda
+	temp = player_stack.back(); player_stack.pop_back();
+	temp.x = x_player_stack;
+	temp.y = y_player_stack;
+	player_hand.push_back(temp);
+
+	// incarca iar cartile pentru atac
+	for (Carte &carte : player_table) {
+		carte.attack_available = true;
+	}
+
+
+}
+
+void Backend::computer_move() {
+	// daca nu mai are mana, nu poate juca
+	if (computer_mana == 0)
+		return;
+	// daca nu mai are carti in mana, nu poate juca
+	if (computer_hand.size() == 0)
+		return;
+	// aleg o carte random din mana
+	int index = rand() % computer_hand.size();
+	Carte carte_aleasa = computer_hand.at(index);
+	// daca are mana suficienta, o pune pe tabla
+	if (carte_aleasa.mana <= computer_mana) {
+		computer_table.push_back(carte_aleasa);
+		computer_mana -= carte_aleasa.mana;
+		computer_hand.erase(computer_hand.begin() + index);
+	}
 }

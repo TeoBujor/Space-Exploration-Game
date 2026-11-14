@@ -8,8 +8,16 @@
 
 namespace desene
 {
+
+    
+
     static int latime_carte = 60;
     static int lungime_carte = 90;
+
+    static int x_player_stack = 1280 - latime_carte - 10;
+    static int y_player_stack = 10;
+    static int y_computer_stack = 550;
+
     // Create square with given bottom left corner, length and color
     Mesh* CreateSquare(const std::string& name, glm::vec3 leftBottomCorner, float length, glm::vec3 color, bool fill = false);
     Mesh* CreateRectangle(const std::string& name, glm::vec3 leftBottomCorner, float length, float width, glm::vec3 color, bool fill = false);
