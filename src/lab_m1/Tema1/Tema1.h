@@ -43,5 +43,8 @@ namespace m1
         int selected, selected_table;
         int selectedX, selectedY;
 
+
+        int frame = 0;
+
     };
 }   // namespace m1

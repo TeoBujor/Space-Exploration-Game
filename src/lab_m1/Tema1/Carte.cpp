@@ -6,15 +6,50 @@ Carte::Carte(int tip) {
 	attack_available = false;
 	this->tip = tip;
 	// un switch cu initializari pentru fiecare tip
-	attack = 4;
-	life = 6;
-	switch (tip)
+	switch (tip) {
 		// carte erou
-		case 0:
-		{
-			life = 30;
-			attack = 0;
-		}
+	case 0:
+	{
+		life = 30;
+		attack = 0;
+		break;
+	}
+	case 1:
+	{
+		attack = 1;
+		life = 2;
+		mana = 1;
+		break;
+	}
+	case 2:
+	{
+		attack = 1;
+		life = 3;
+		mana = 1;
+		break;
+	}
+	case 3:
+	{
+		attack = 4;
+		life = 6;
+		mana = 3;
+		break;
+	}
+	case 4:
+	{
+		attack = 5;
+		life = 9;
+		mana = 5;
+		break;
+	}
+	case 5:
+	{
+		attack = 3;
+		life = 3;
+		mana = 2;
+		break;
+	}
+	}
 	
 }
 

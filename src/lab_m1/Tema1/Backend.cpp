@@ -17,16 +17,26 @@ Backend::Backend() {
 	// initializez mainile
 	for (i = 1; i <= 5; i++) {
 		temp = new Carte(i);
+		temp->x = x_player_stack;
+		temp->y = y_player_stack;
 		player_hand.push_back(*temp);
+		
 		temp = new Carte(i);
+		temp->x = x_player_stack;
+		temp->y = y_computer_stack;
 		computer_hand.push_back(*temp);
 	}
 
 	// initializez stack-urile
 	for (i = 1; i <= 25; i++) {
 		temp = new Carte(i % 5 + 1);
+		temp->x = x_player_stack;
+		temp->y = y_player_stack;
 		player_stack.push_back(*temp);
+
 		temp = new Carte(i % 5 + 1);
+		temp->x = x_player_stack;
+		temp->y = y_computer_stack;
 		computer_stack.push_back(*temp);
 	}
 
@@ -46,12 +56,16 @@ void Backend::attack(int player_card_index, int computer_card_index) {
 	Carte &player_card = player_table.at(player_card_index - 1);
 	Carte &computer_card = computer_table.at(computer_card_index - 1);
 	
+	if (player_card.attack_available == true)
+		player_card.attack_available = false;
+	else
+		return;
+
 	computer_card.life -= player_card.attack;
 	player_card.life -= computer_card.attack;
 	
 	if (player_card.life <= 0)
 		player_table.erase(player_table.begin() + player_card_index - 1);
-
 	if (computer_card.life <= 0)
 		computer_table.erase(computer_table.begin() + computer_card_index - 1);
 
@@ -60,6 +74,10 @@ void Backend::attack(int player_card_index, int computer_card_index) {
 
 void Backend::attack_computer_hero(int player_card_index) {
 	Carte& player_card = player_table.at(player_card_index - 1);
+	if (player_card.attack_available == true)
+		player_card.attack_available = false;
+	else
+		return;
 	computer_hero.life -= player_card.attack;
 	if (computer_hero.life <= 0)
 		std::cout << "eroul a fost omorat";
@@ -68,18 +86,27 @@ void Backend::attack_computer_hero(int player_card_index) {
 
 
 void Backend::next_round() {
-	Carte temp = computer_stack.back(); computer_stack.pop_back();
-	temp.x = x_player_stack;
-	temp.y = y_computer_stack;
-	computer_hand.push_back(temp);
-
+	Carte temp;
+	if (computer_hand.size() < 15) {
+		temp = computer_stack.back(); computer_stack.pop_back();
+		temp.x = x_player_stack;
+		temp.y = y_computer_stack;
+		computer_hand.push_back(temp);
+	}
 	computer_move();
 
-	// copmuterul si-a finalizat runda
-	temp = player_stack.back(); player_stack.pop_back();
-	temp.x = x_player_stack;
-	temp.y = y_player_stack;
-	player_hand.push_back(temp);
+	if (max_mana < 10)
+		max_mana++;
+	computer_mana = max_mana;
+	player_mana = max_mana;
+
+	// computerul si-a finalizat runda
+	if (player_hand.size() < 15) {
+		temp = player_stack.back(); player_stack.pop_back();
+		temp.x = x_player_stack;
+		temp.y = y_player_stack;
+		player_hand.push_back(temp);
+	}
 
 	// incarca iar cartile pentru atac
 	for (Carte &carte : player_table) {
@@ -96,6 +123,11 @@ void Backend::computer_move() {
 	// daca nu mai are carti in mana, nu poate juca
 	if (computer_hand.size() == 0)
 		return;
+
+	// pot pune maxim 12 carti pe tabla
+	if (computer_table.size() > 11)
+		return;
+
 	// aleg o carte random din mana
 	int index = rand() % computer_hand.size();
 	Carte carte_aleasa = computer_hand.at(index);
