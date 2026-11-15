@@ -15,12 +15,12 @@ public:
 	void computer_move();
 	void attack(int player_card_index, int computer_card_index);
 	void attack_computer_hero(int player_card_index);
-
-	void attack(int player_card_index, Carte carte);
-
+	void attack_player_hero(int computer_card_index);
 
 	int player_mana, computer_mana, max_mana;
 	int runda;
+	bool joc_incheiat = false;
+	float timp_ramas = 30;
 
 	// vectori cu carti
 	Carte player_hero, computer_hero;

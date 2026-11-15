@@ -266,11 +266,6 @@ Mesh* desene::CreateRectangle(
 
 
 
-
-
-
-
-
 Mesh* desene::CreateTriangle(
     const std::string& name,
     glm::vec3 leftBottomCorner,
@@ -287,17 +282,17 @@ Mesh* desene::CreateTriangle(
         VertexFormat(corner + glm::vec3(length / 2, length / 2, 0), color),
     };
 
-    Mesh* triangle= new Mesh(name);
+    Mesh* triangle = new Mesh(name);
     std::vector<unsigned int> indices = { 0, 1, 2};
 
     if (!fill) {
         triangle->SetDrawMode(GL_LINE_LOOP);
     }
-    else {
-        // Draw 2 triangles. Add the remaining 2 indices
-        indices.push_back(0);
-        indices.push_back(2);
-    }
+    //else {
+    //    // Draw 2 triangles. Add the remaining 2 indices
+    //    indices.push_back(0);
+    //    indices.push_back(2);
+    //}
 
     triangle->InitFromData(vertices, indices);
     return triangle;

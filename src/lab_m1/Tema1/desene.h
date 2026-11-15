@@ -11,8 +11,8 @@ namespace desene
 
     
 
-    static int latime_carte = 60;
-    static int lungime_carte = 90;
+    static float latime_carte = 60;
+    static float lungime_carte = 90;
 
     static int x_player_stack = 1280 - latime_carte - 10;
     static int y_player_stack = 10;

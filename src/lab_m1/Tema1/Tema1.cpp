@@ -60,6 +60,21 @@ void Tema1::Init()
     glm::vec3 computer_table_pos = glm::vec3(x_min_player, y_max_player, 0);
 
 
+    Mesh* timer_fundal = desene::CreateRectangle("timer_fundal", default_corner,
+        latime_carte * 0.5, lungime_carte, glm::vec3(1, 0.1, 0), true);
+    AddMeshToList(timer_fundal);
+    Mesh* timer = desene::CreateRectangle("timer", default_corner,
+        latime_carte * 0.5, lungime_carte, glm::vec3(0.1, 1, 0), true);
+    AddMeshToList(timer);
+
+
+    Mesh* trunchi_sageata = desene::CreateRectangle("trunchi_sageata", default_corner,
+        latime_carte * 0.2, lungime_carte * 0.5, glm::vec3(1, 0.1, 0), true);
+    AddMeshToList(trunchi_sageata);
+    Mesh* cap_sageata = desene::CreateTriangle("cap_sageata", default_corner,
+        latime_carte * 0.2, glm::vec3(1, 0.1, 0), true);
+    AddMeshToList(cap_sageata);
+
     Mesh* attack_charge = desene::CreateRectangle("attack_charge", default_corner,
         latime_carte * 1.1, lungime_carte * 1.1, glm::vec3(1, 0.7, 0.4), true);
     AddMeshToList(attack_charge);
@@ -129,11 +144,55 @@ void Tema1::FrameStart()
 
 void Tema1::Update(float deltaTimeSeconds)
 {
+    if (backend.joc_incheiat) {
+        // desen de finalizare a jocului
+        return;
+    }
+
     // primul frame are un deltaTime prea mare de 0.5 si lanseaza toate cartile spre stanga
     if (deltaTimeSeconds > 0.1)
         deltaTimeSeconds = 0.01;
 
     // chestia pe care o afisezi aici prima va ramane in prim plan
+
+    // desenez sageata
+    float x_sageata, y_sageata = y_max_player - lungime_carte / 8;
+    if (selected_table != -1) {
+
+        x_sageata = mijlocX - (backend.player_table.size() / 2.0 - selected_table) * (latime_carte * 1.4);
+        x_sageata -= 0.5 * latime_carte;
+        float lungime = sqrt((selectedY + 20 - y_sageata) * (selectedY + 20 - y_sageata) +
+                            (selectedX + 20 - x_sageata) * (selectedX + 20 - x_sageata));
+        float unghi = atan(((selectedY + 20) - y_sageata) / ((selectedX + 20) - x_sageata));
+        float inverted;
+        if (selectedX + 20 >= x_sageata)
+            inverted = 3.14;
+        else
+            inverted = 0;
+
+        modelMatrix = glm::mat3(1);
+        modelMatrix *= transform2D::Translate(x_sageata, y_sageata);
+        modelMatrix *= transform2D::Translate(latime_carte * 0.1, 0);
+        modelMatrix *= transform2D::Rotate(unghi + 3.14 / 2 + inverted);
+        modelMatrix *= transform2D::Scale(1, lungime / (lungime_carte * 0.5));
+        modelMatrix *= transform2D::Translate(- latime_carte * 0.1, 0);
+        RenderMesh2D(meshes["trunchi_sageata"], shaders["VertexColor"], modelMatrix);
+
+        modelMatrix = glm::mat3(1);
+        modelMatrix *= transform2D::Translate(x_sageata, y_sageata);
+        // il rotesc apoi il pun inapoi
+        modelMatrix *= transform2D::Translate(latime_carte * 0.1, 0);
+        modelMatrix *= transform2D::Rotate(unghi + 3.14 / 2 + inverted);
+        // il pun pe pozitia de la capatul trunchiului inainte sa il rotesc
+        modelMatrix *= transform2D::Translate(0, lungime);
+        modelMatrix *= transform2D::Translate(-latime_carte * 0.1, 0);
+        // il fac mai mare
+        modelMatrix *= transform2D::Translate(latime_carte * 0.1, latime_carte * 0.05);
+        modelMatrix *= transform2D::Scale(3, 5);
+        modelMatrix *= transform2D::Translate(-latime_carte * 0.1, -latime_carte * 0.05);
+        RenderMesh2D(meshes["cap_sageata"], shaders["VertexColor"], modelMatrix);
+    }
+
 
     // afisez player hand
     int x;
@@ -484,13 +543,26 @@ void Tema1::Update(float deltaTimeSeconds)
     modelMatrix *= transform2D::Translate(1170, 280);
     RenderMesh2D(meshes["end_round_button"], shaders["VertexColor"], modelMatrix);
 
+    // afisez timerul
+
+    modelMatrix = glm::mat3(1);
+    modelMatrix *= transform2D::Translate(1230, 150);
+    modelMatrix *= transform2D::Scale(1, backend.timp_ramas / 30);
+    backend.timp_ramas -= deltaTimeSeconds;
+    RenderMesh2D(meshes["timer"], shaders["VertexColor"], modelMatrix);
+
+    modelMatrix = glm::mat3(1);
+    modelMatrix *= transform2D::Translate(1230, 150);
+    RenderMesh2D(meshes["timer_fundal"], shaders["VertexColor"], modelMatrix);
 
     // afisare tabla
     modelMatrix = glm::mat3(1);
     RenderMesh2D(meshes["player_table"], shaders["VertexColor"], modelMatrix);
     RenderMesh2D(meshes["computer_table"], shaders["VertexColor"], modelMatrix);
     
-    
+    // daca s-a terminat timerul trece automat la urmatoarea runda
+    if (backend.timp_ramas <= 0)
+        backend.next_round();
 
 }
 
@@ -540,7 +612,7 @@ void Tema1::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY)
     // se va ocupa sa deseneze bine cartea
 
     selectedX = mouseX * 1280 / window->GetResolution().x 
-        -(latime_carte * window->GetResolution().x / 1280) / 2;
+        - (latime_carte * window->GetResolution().x / 1280) / 2;
     selectedY = - mouseY * 720 / window->GetResolution().y + 720
         - (lungime_carte * window->GetResolution().y / 720) / 2;
     cout << mouseX << " " << mouseY << "\n";
@@ -588,7 +660,6 @@ void Tema1::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods)
             mouseX > (640 - latime_carte / 2) * window->GetResolution().x / 1280 &&
             mouseX < (640 + latime_carte / 2) * window->GetResolution().x / 1280) {
 
-            
             cout << "erou atacat" << "\n";
             backend.attack_computer_hero(selected_table);
         }

@@ -79,19 +79,42 @@ void Backend::attack_computer_hero(int player_card_index) {
 	else
 		return;
 	computer_hero.life -= player_card.attack;
-	if (computer_hero.life <= 0)
-		std::cout << "eroul a fost omorat";
+	if (computer_hero.life <= 0) {
+		std::cout << "eroul computerului a fost omorat";
+		joc_incheiat = true;
+	}
+}
+
+void Backend::attack_player_hero(int computer_card_index) {
+	std::cout << "atac eroul playerului" << "\n";
+
+	Carte& computer_card = computer_table.at(computer_card_index - 1);
+	if (computer_card.attack_available == true)
+		computer_card.attack_available = false;
+	else
+		return;
+	player_hero.life -= computer_card.attack;
+	if (player_hero.life <= 0) {
+		std::cout << "eroul playerului a fost omorat";
+		joc_incheiat = true;
+	}
 }
 
 
 
 void Backend::next_round() {
+	timp_ramas = 30;
+
 	Carte temp;
 	if (computer_hand.size() < 15) {
 		temp = computer_stack.back(); computer_stack.pop_back();
 		temp.x = x_player_stack;
 		temp.y = y_computer_stack;
 		computer_hand.push_back(temp);
+	}
+
+	for (Carte& carte : computer_table) {
+		carte.attack_available = true;
 	}
 	computer_move();
 
@@ -117,24 +140,38 @@ void Backend::next_round() {
 }
 
 void Backend::computer_move() {
-	// daca nu mai are mana, nu poate juca
-	if (computer_mana == 0)
-		return;
-	// daca nu mai are carti in mana, nu poate juca
-	if (computer_hand.size() == 0)
-		return;
+	
+	int index;
 
-	// pot pune maxim 12 carti pe tabla
-	if (computer_table.size() > 11)
-		return;
-
-	// aleg o carte random din mana
-	int index = rand() % computer_hand.size();
-	Carte carte_aleasa = computer_hand.at(index);
-	// daca are mana suficienta, o pune pe tabla
-	if (carte_aleasa.mana <= computer_mana) {
-		computer_table.push_back(carte_aleasa);
-		computer_mana -= carte_aleasa.mana;
-		computer_hand.erase(computer_hand.begin() + index);
+	// atacuri
+	int i;
+	for (i = 1; i <= computer_table.size(); i++) {
+		index = rand() % (player_table.size() + 1);
+		// ataca eroul
+		if (index == 0) {
+			attack_player_hero(i);
+			continue;
+		}
+		// ataca o carte
+		attack(index, i);
 	}
+
+	
+
+	for (i = 0; i < 5; i++) {
+		// pot pune maxim 12 carti pe tabla
+		if (computer_table.size() > 11)
+			return;
+
+		// aleg o carte random din mana
+		index = rand() % computer_hand.size();
+		Carte carte_aleasa = computer_hand.at(index);
+		// daca are mana suficienta, o pune pe tabla
+		if (carte_aleasa.mana <= computer_mana) {
+			computer_table.push_back(carte_aleasa);
+			computer_mana -= carte_aleasa.mana;
+			computer_hand.erase(computer_hand.begin() + index);
+		}
+	}
+
 }
