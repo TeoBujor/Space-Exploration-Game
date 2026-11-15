@@ -42,6 +42,8 @@ namespace m1
         Backend backend;
         int selected, selected_table;
         int selectedX, selectedY;
+
+        float logic_mouse_x, logic_mouse_y;
         
         int frame = 0;
         

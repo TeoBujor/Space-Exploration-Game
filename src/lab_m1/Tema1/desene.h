@@ -18,7 +18,11 @@ namespace desene
     static int y_player_stack = 10;
     static int y_computer_stack = 550;
 
-    // Create square with given bottom left corner, length and color
+    // mesh creation
+    Mesh* Sword(const std::string& name, glm::vec3 leftBottomCorner, float parameter, glm::vec3 color, bool fill = false);
+    Mesh* Heart(const std::string& name, glm::vec3 leftBottomCorner, float parameter, glm::vec3 color, bool fill = false);
+    Mesh* Circle(const std::string& name, glm::vec3 leftBottomCorner, float parameter, glm::vec3 color, bool fill = false);
+    
     Mesh* CreateSquare(const std::string& name, glm::vec3 leftBottomCorner, float length, glm::vec3 color, bool fill = false);
     Mesh* CreateRectangle(const std::string& name, glm::vec3 leftBottomCorner, float length, float width, glm::vec3 color, bool fill = false);
     Mesh* CreateTriangle(const std::string& name, glm::vec3 leftBottomCorner, float length, glm::vec3 color, bool fill = false);

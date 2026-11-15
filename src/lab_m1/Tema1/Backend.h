@@ -14,6 +14,7 @@ public:
 	void next_round();
 	void computer_move();
 	void attack(int player_card_index, int computer_card_index);
+	void computer_attack(int player_card_index, int computer_card_index);
 	void attack_computer_hero(int player_card_index);
 	void attack_player_hero(int computer_card_index);
 
@@ -28,6 +29,7 @@ public:
 	std::vector<Carte> player_hand, player_table;
 	std::vector<Carte> computer_hand, computer_table;
 
+	int computer_tank = -1, player_tank = -1;
 
 	// functii/date pentru afisare
 

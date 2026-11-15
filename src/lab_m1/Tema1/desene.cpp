@@ -1,4 +1,5 @@
 #include "desene.h"
+#include <cmath>
 
 #include <vector>
 
@@ -13,8 +14,8 @@ Mesh* desene::Carte1(
     bool fill)
 {
     glm::vec3 corner = leftBottomCorner;
-    glm::vec3 card_color = glm::vec3(0.9, 0.5, 0.1);
-    glm::vec3 drawing_color = glm::vec3(0, 0, 0.8);
+    glm::vec3 card_color = glm::vec3(0.6, 0.35, 0.15);
+    glm::vec3 drawing_color = glm::vec3(0.15, 0.15, 0.55);
 
 
     std::vector<VertexFormat> vertices =
@@ -54,8 +55,8 @@ Mesh* desene::Carte2(
     bool fill)
 {
     glm::vec3 corner = leftBottomCorner;
-    glm::vec3 card_color = glm::vec3(0.9, 0.5, 0.1);
-    glm::vec3 drawing_color = glm::vec3(0, 0, 0.8);
+    glm::vec3 card_color = glm::vec3(0.6, 0.35, 0.15);
+    glm::vec3 drawing_color = glm::vec3(0.15, 0.15, 0.55);
 
 
     std::vector<VertexFormat> vertices =
@@ -100,8 +101,8 @@ Mesh* desene::Carte3(
     bool fill)
 {
     glm::vec3 corner = leftBottomCorner;
-    glm::vec3 card_color = glm::vec3(0.1, 0, 0);
-    glm::vec3 drawing_color = glm::vec3(0, 0.1, 0);
+    glm::vec3 card_color = glm::vec3(0.4, 0.2, 0.2);
+    glm::vec3 drawing_color = glm::vec3(0.2, 0.35, 0.2);
 
 
     std::vector<VertexFormat> vertices =
@@ -148,8 +149,8 @@ Mesh* desene::Carte4(
     bool fill)
 {
     glm::vec3 corner = leftBottomCorner;
-    glm::vec3 card_color = glm::vec3(0, 0, 0.1);
-    glm::vec3 drawing_color = glm::vec3(0, 0, 0.5);
+    glm::vec3 card_color = glm::vec3(0.2, 0.2, 0.35);
+    glm::vec3 drawing_color = glm::vec3(0.2, 0.2, 0.5);
 
 
     std::vector<VertexFormat> vertices =
@@ -192,8 +193,8 @@ Mesh* desene::Carte5(
     bool fill)
 {
     glm::vec3 corner = leftBottomCorner;
-    glm::vec3 card_color = glm::vec3(0.9, 0, 0);
-    glm::vec3 drawing_color = glm::vec3(0, 0.9, 0);
+    glm::vec3 card_color = glm::vec3(0.65, 0.2, 0.2);
+    glm::vec3 drawing_color = glm::vec3(0.2, 0.6, 0.2);
 
 
     std::vector<VertexFormat> vertices =
@@ -227,7 +228,6 @@ Mesh* desene::Carte5(
     carte5->InitFromData(vertices, indices);
     return carte5;
 }
-
 
 
 
@@ -329,4 +329,166 @@ Mesh* desene::CreateSquare(
 
     square->InitFromData(vertices, indices);
     return square;
+}
+
+
+
+Mesh* desene::Sword(
+    const std::string& name,
+    glm::vec3 leftBottomCorner,
+    float parameter,
+    glm::vec3 color,
+    bool fill)
+{
+    glm::vec3 corner = leftBottomCorner;
+
+    std::vector<VertexFormat> vertices =
+    {
+        // manerul sabiei
+        VertexFormat(corner, color),
+        VertexFormat(corner + glm::vec3(parameter * 0.01, 0, 0), color),
+        VertexFormat(corner + glm::vec3(0, parameter * 0.03, 0), color),
+        VertexFormat(corner + glm::vec3(parameter * 0.01, parameter * 0.03, 0), color),
+    
+        // aparatoare
+        VertexFormat(corner + glm::vec3(- parameter * 0.01, parameter * 0.03, 0), color),
+        VertexFormat(corner + glm::vec3( parameter * 0.02, parameter * 0.03, 0), color),
+        VertexFormat(corner + glm::vec3(- parameter * 0.01, parameter * 0.04, 0), color),
+        VertexFormat(corner + glm::vec3(parameter * 0.02, parameter * 0.04, 0), color),
+
+        // varful sabiei
+        VertexFormat(corner + glm::vec3(- parameter * 0.005, parameter * 0.04, 0), color),
+        VertexFormat(corner + glm::vec3(parameter * 0.015, parameter * 0.04, 0), color),
+        VertexFormat(corner + glm::vec3(parameter * 0.005, parameter * 0.1, 0), color),
+
+    };
+
+    Mesh* sword = new Mesh(name);
+    std::vector<unsigned int> indices = { 0, 1, 2, 3, 1, 2, 4, 5, 6, 7, 5, 6, 8, 9, 10};
+
+    if (!fill) {
+        sword->SetDrawMode(GL_LINE_LOOP);
+    }
+
+    sword->InitFromData(vertices, indices);
+    return sword;
+}
+
+
+
+
+// desenez o inima
+//a(1−cosθ) - nu stiu cum sa folosesc asta
+
+// ecuatie pentru inima pe care am gasit-o pe internet:
+// (x^2 + y^2 - 1)^3 = x^2 * y^3
+// y poate fi scris in functie de x ca rezultat al unei expresii de gradul 2
+// deci obtinem 2 valori ale lui y pentru acelasi x
+Mesh* desene::Heart(
+    const std::string& name,
+    glm::vec3 leftBottomCorner,
+    float parameter,
+    glm::vec3 color,
+    bool fill)
+{
+    glm::vec3 corner = leftBottomCorner;    
+    std::vector<VertexFormat> vertices;
+    std::vector<unsigned int> indices; int index = 0;
+    // y1 = (x^(2/3) + sqrt(x^(4/3) - 4*x^2 + 4)) / 2
+    // y2 = (x ^ (2 / 3) - sqrt(x ^ (4 / 3) - 4 * x ^ 2 + 4)) / 2
+    float x, y;
+
+    // adaug prima linie din stanga de tot
+    x = -1.131;
+    y = (cbrt(x * x) + sqrt(cbrt(x * x * x * x) - 4 * x * x + 4)) / 2;
+    vertices.push_back(VertexFormat(glm::vec3(x * parameter, y * parameter, 0), color));
+    indices.push_back(index);
+    index++;
+    y = (cbrt(x * x) - sqrt(cbrt(x * x * x * x) - 4 * x * x + 4)) / 2;
+    vertices.push_back(VertexFormat(glm::vec3(x * parameter, y * parameter, 0), color));
+    indices.push_back(index);
+    index++;
+
+    // de acum inainte fiecare punct care va fi adaugat, va duce la desenarea unui triunghi nou
+    for (x = -1.13; x < 1.13; x += 0.05) {
+        y = (cbrt(x * x) + sqrt(cbrt(x * x * x * x) - 4 * x * x + 4)) / 2;
+        vertices.push_back(VertexFormat(glm::vec3(x * parameter, y * parameter, 0), color));
+        indices.push_back(index);
+        index++;
+
+        indices.push_back(index - 1);
+        indices.push_back(index - 2);
+        y = (cbrt(x * x) - sqrt(cbrt(x * x * x * x) - 4 * x * x + 4)) / 2;
+        vertices.push_back(VertexFormat(glm::vec3(x * parameter, y * parameter, 0), color));
+        indices.push_back(index);
+        index++;
+
+        indices.push_back(index - 1);
+        indices.push_back(index - 2);
+    }
+
+    Mesh* heart= new Mesh(name);
+
+    if (!fill) {
+        heart->SetDrawMode(GL_LINE_LOOP);
+    }
+
+    heart->InitFromData(vertices, indices);
+    return heart;
+}
+
+
+
+
+// desenez Cerc
+Mesh* desene::Circle(
+    const std::string& name,
+    glm::vec3 leftBottomCorner,
+    float parameter,
+    glm::vec3 color,
+    bool fill)
+{
+    glm::vec3 corner = leftBottomCorner;
+    std::vector<VertexFormat> vertices;
+    std::vector<unsigned int> indices; int index = 0;
+    float x, y;
+
+    // adaug prima linie din stanga de tot
+    x = -0.999;
+    y = sqrt(1 - x * x);
+    vertices.push_back(VertexFormat(glm::vec3(x * parameter, y * parameter, 0), color));
+    indices.push_back(index);
+    index++;
+    y = -sqrt(1 - x * x);
+    vertices.push_back(VertexFormat(glm::vec3(x * parameter, y * parameter, 0), color));
+    indices.push_back(index);
+    index++;
+
+    // de acum inainte fiecare punct care va fi adaugat, va duce la desenarea unui triunghi nou
+    for (x = -0.99; x < 0.99; x += 0.05) {
+        y = sqrt(1 - x * x);
+        vertices.push_back(VertexFormat(glm::vec3(x * parameter, y * parameter, 0), color));
+        indices.push_back(index);
+        index++;
+
+        indices.push_back(index - 1);
+        indices.push_back(index - 2);
+
+        y = -sqrt(1 - x * x);
+        vertices.push_back(VertexFormat(glm::vec3(x * parameter, y * parameter, 0), color));
+        indices.push_back(index);
+        index++;
+
+        indices.push_back(index - 1);
+        indices.push_back(index - 2);
+    }
+
+    Mesh* circle = new Mesh(name);
+
+    if (!fill) {
+        circle->SetDrawMode(GL_LINE_LOOP);
+    }
+
+    circle->InitFromData(vertices, indices);
+    return circle;
 }

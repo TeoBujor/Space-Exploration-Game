@@ -53,6 +53,12 @@ Backend::~Backend() {
 
 
 void Backend::attack(int player_card_index, int computer_card_index) {
+	// doar in caz ca formula face ceva ciudat
+	if (player_card_index < 1 || player_card_index > player_table.size()) 
+		return;
+	if (computer_card_index < 1 || computer_card_index > computer_table.size()) 
+		return;
+
 	Carte &player_card = player_table.at(player_card_index - 1);
 	Carte &computer_card = computer_table.at(computer_card_index - 1);
 	
@@ -61,16 +67,102 @@ void Backend::attack(int player_card_index, int computer_card_index) {
 	else
 		return;
 
+	// daca are tank sunt obligat sa-l atac
+	if (computer_tank != -1 && computer_card.tip != 8) {
+		return;
+	}
+
+	computer_card.attack_shake = 5;
+	player_card.attack_shake = 5;
+	
 	computer_card.life -= player_card.attack;
 	player_card.life -= computer_card.attack;
-	
-	if (player_card.life <= 0)
-		player_table.erase(player_table.begin() + player_card_index - 1);
-	if (computer_card.life <= 0)
-		computer_table.erase(computer_table.begin() + computer_card_index - 1);
 
+	// daca este lifesteal
+	if (player_card.tip == 6)
+		player_hero.life += player_card.attack;
+	
+	if (player_card.life <= 0) {
+		int tip_carte_moarta = player_card.tip;
+		player_table.erase(player_table.begin() + player_card_index - 1);
+		if (tip_carte_moarta == 8) {
+			int sw = 0;
+			for (Carte temp : player_table)
+				if (temp.tip == 8) {
+					sw = 1;
+					break;
+				}
+			if (sw == 0)
+				player_tank = -1;
+		}
+	}
+	if (computer_card.life <= 0) {
+		int tip_carte_moarta = computer_card.tip;
+		computer_table.erase(computer_table.begin() + computer_card_index - 1);
+		if (tip_carte_moarta == 8) {
+			int sw = 0;
+			for (Carte temp : computer_table)
+				if (temp.tip == 8) {
+					sw = 1;
+					break;
+				}
+			if (sw == 0)
+				computer_tank = -1;
+		}
+	}
 }
 
+void Backend::computer_attack(int player_card_index, int computer_card_index) {
+	Carte& player_card = player_table.at(player_card_index - 1);
+	Carte& computer_card = computer_table.at(computer_card_index - 1);
+
+	if (computer_card.attack_available == true)
+		computer_card.attack_available = false;
+	else
+		return;
+
+	// daca are tank sunt obligat sa-l atac
+	if (player_tank != -1 && player_card.tip != 8) {
+		return;
+	}
+
+	computer_card.attack_shake = 5;
+	player_card.attack_shake = 5;
+	computer_card.life -= player_card.attack;
+	player_card.life -= computer_card.attack;
+	// daca este lifesteal
+	if (computer_card.tip == 6)
+		computer_hero.life += computer_card.attack;
+
+	if (player_card.life <= 0) {
+		int tip_carte_moarta = player_card.tip;
+		player_table.erase(player_table.begin() + player_card_index - 1);
+		if (tip_carte_moarta == 8) {
+			int sw = 0;
+			for (Carte temp : player_table)
+				if (temp.tip == 8) {
+					sw = 1;
+					break;
+				}
+			if (sw == 0)
+				player_tank = -1;
+		}
+	}
+	if (computer_card.life <= 0) {
+		int tip_carte_moarta = computer_card.tip;
+		computer_table.erase(computer_table.begin() + computer_card_index - 1);
+		if (tip_carte_moarta == 8) {
+			int sw = 0;
+			for (Carte temp : computer_table)
+				if (temp.tip == 8) {
+					sw = 1;
+					break;
+				}
+			if (sw == 0)
+				computer_tank = -1;
+		}
+	}
+}
 
 void Backend::attack_computer_hero(int player_card_index) {
 	Carte& player_card = player_table.at(player_card_index - 1);
@@ -78,13 +170,19 @@ void Backend::attack_computer_hero(int player_card_index) {
 		player_card.attack_available = false;
 	else
 		return;
+	// daca are tank sunt obligat sa-l atac
+	if (computer_tank != -1) {
+		return;
+	}
 	computer_hero.life -= player_card.attack;
+	// daca este lifesteal
+	if (player_card.tip == 6)
+		player_hero.life += player_card.attack;
 	if (computer_hero.life <= 0) {
 		std::cout << "eroul computerului a fost omorat";
 		joc_incheiat = true;
 	}
 }
-
 void Backend::attack_player_hero(int computer_card_index) {
 	std::cout << "atac eroul playerului" << "\n";
 
@@ -93,7 +191,14 @@ void Backend::attack_player_hero(int computer_card_index) {
 		computer_card.attack_available = false;
 	else
 		return;
+	// daca are tank sunt obligat sa-l atac
+	if (player_tank != -1) {
+		return;
+	}
 	player_hero.life -= computer_card.attack;
+	// daca este lifesteal
+	if (computer_card.tip == 6)
+		computer_hero.life += computer_card.attack;
 	if (player_hero.life <= 0) {
 		std::cout << "eroul playerului a fost omorat";
 		joc_incheiat = true;
@@ -106,7 +211,7 @@ void Backend::next_round() {
 	timp_ramas = 30;
 
 	Carte temp;
-	if (computer_hand.size() < 15) {
+	if (computer_hand.size() < 15 && !computer_stack.empty()) {
 		temp = computer_stack.back(); computer_stack.pop_back();
 		temp.x = x_player_stack;
 		temp.y = y_computer_stack;
@@ -124,7 +229,7 @@ void Backend::next_round() {
 	player_mana = max_mana;
 
 	// computerul si-a finalizat runda
-	if (player_hand.size() < 15) {
+	if (player_hand.size() < 15 && !player_stack.empty()) {
 		temp = player_stack.back(); player_stack.pop_back();
 		temp.x = x_player_stack;
 		temp.y = y_player_stack;
@@ -139,13 +244,12 @@ void Backend::next_round() {
 
 }
 
-void Backend::computer_move() {
-	
+void Backend::computer_move() {	
 	int index;
-
 	// atacuri
 	int i;
-	for (i = 1; i <= computer_table.size(); i++) {
+	// aici parcurg invers pentru ca atunci cand o carte este distrusa apar probleme
+	for (i = computer_table.size(); i >= 1; i--) {
 		index = rand() % (player_table.size() + 1);
 		// ataca eroul
 		if (index == 0) {
@@ -153,21 +257,25 @@ void Backend::computer_move() {
 			continue;
 		}
 		// ataca o carte
-		attack(index, i);
+		computer_attack(index, i);
 	}
 
-	
-
+	// pune carti pe masa
 	for (i = 0; i < 5; i++) {
 		// pot pune maxim 12 carti pe tabla
 		if (computer_table.size() > 11)
 			return;
-
+		if (computer_hand.empty())
+			return;
 		// aleg o carte random din mana
+
 		index = rand() % computer_hand.size();
 		Carte carte_aleasa = computer_hand.at(index);
 		// daca are mana suficienta, o pune pe tabla
 		if (carte_aleasa.mana <= computer_mana) {
+			// daca pune pe masa o carte tank
+			if (carte_aleasa.tip == 8)
+				computer_tank = computer_table.size();
 			computer_table.push_back(carte_aleasa);
 			computer_mana -= carte_aleasa.mana;
 			computer_hand.erase(computer_hand.begin() + index);

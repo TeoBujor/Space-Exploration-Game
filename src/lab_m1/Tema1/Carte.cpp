@@ -49,6 +49,39 @@ Carte::Carte(int tip) {
 		mana = 2;
 		break;
 	}
+	// lifesteal
+	case 6:
+	{
+		attack = 3;
+		life = 3;
+		mana = 4;
+		break;
+	}
+	// charge
+	case 7:
+	{
+		attack = 3;
+		life = 3;
+		mana = 2;
+		attack_available = true;
+		break;
+	}
+	// tank
+	case 8:
+	{
+		attack = 3;
+		life = 6;
+		mana = 2;
+		break;
+	}
+	// silence
+	case 9:
+	{
+		attack = 3;
+		life = 3;
+		mana = 2;
+		break;
+	}
 	}
 	
 }
