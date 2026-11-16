@@ -198,7 +198,7 @@ void Tema1::Update(float deltaTimeSeconds)
         x_sageata = mijlocX - (backend.player_table.size() / 2.0 - selected_table) * (latime_carte * 1.4);
         x_sageata -= 0.5 * latime_carte;
         float lungime = sqrt((selectedY + 20 - y_sageata) * (selectedY + 20 - y_sageata) +
-                            (selectedX + 20 - x_sageata) * (selectedX + 20 - x_sageata));
+            (selectedX + 20 - x_sageata) * (selectedX + 20 - x_sageata));
         float unghi = atan(((selectedY + 20) - y_sageata) / ((selectedX + 20) - x_sageata));
         float inverted;
         if (selectedX + 20 >= x_sageata)
@@ -211,7 +211,7 @@ void Tema1::Update(float deltaTimeSeconds)
         modelMatrix *= transform2D::Translate(latime_carte * 0.1, 0);
         modelMatrix *= transform2D::Rotate(unghi + 3.14 / 2 + inverted);
         modelMatrix *= transform2D::Scale(1, lungime / (lungime_carte * 0.5));
-        modelMatrix *= transform2D::Translate(- latime_carte * 0.1, 0);
+        modelMatrix *= transform2D::Translate(-latime_carte * 0.1, 0);
         RenderMesh2D(meshes["trunchi_sageata"], shaders["VertexColor"], modelMatrix);
 
         modelMatrix = glm::mat3(1);
@@ -242,23 +242,28 @@ void Tema1::Update(float deltaTimeSeconds)
     // si toate celelalte
     x += latime_carte * 0.2;
     int i = 0;
-
-    for (Carte &carte : backend.player_hand) {
+    for (Carte& carte : backend.player_hand) {
         modelMatrix = glm::mat3(1);
-        i ++;
-
+        i++;
         if (selected == i) {
             // urmareste mouseul
             modelMatrix *= transform2D::Translate(selectedX, selectedY);
-
             // fa-o putin mai mare
             modelMatrix *= transform2D::Translate(-latime_carte / 2, -lungime_carte / 2);
             modelMatrix *= transform2D::Scale(1.3, 1.3);
             modelMatrix *= transform2D::Translate(latime_carte / 2, lungime_carte / 2);
+
+            print_card_and_units(modelMatrix, carte);
+            break;
         }
-        else {
+    }
+    i = 0;
+    for (Carte& carte : backend.player_hand) {
+        modelMatrix = glm::mat3(1);
+        i++;
+        if (i != selected) {
             if (abs(carte.x - x) > 5 || abs(carte.y - y_player_hand) > 5) {
-                carte.x -= (carte.x - x) * deltaTimeSeconds * 7 ;
+                carte.x -= (carte.x - x) * deltaTimeSeconds * 7;
                 carte.y -= (carte.y - y_player_hand) * deltaTimeSeconds * 7;
 
                 modelMatrix *= transform2D::Translate(carte.x, carte.y);
@@ -268,17 +273,20 @@ void Tema1::Update(float deltaTimeSeconds)
                 carte.x = x;
                 carte.y = y_player_hand;
             }
+
+            // efect de hover
+            if (logic_mouse_x > x && logic_mouse_x < x + latime_carte * 1.4 &&
+                logic_mouse_y > y_player_hand && logic_mouse_y < y_player_hand + lungime_carte) {
+                modelMatrix *= transform2D::Translate(-latime_carte / 2, -lungime_carte / 2);
+                modelMatrix *= transform2D::Scale(1.05, 1.05);
+                modelMatrix *= transform2D::Translate(latime_carte / 2, lungime_carte / 2);
+            }
+
+            print_card_and_units(modelMatrix, carte);
         }
-        // efect de hover
-        if (selected != i && logic_mouse_x > x && logic_mouse_x < x + latime_carte * 1.4 &&
-            logic_mouse_y > y_player_hand && logic_mouse_y < y_player_hand + lungime_carte) {
-            modelMatrix *= transform2D::Translate(-latime_carte / 2, -lungime_carte / 2);
-            modelMatrix *= transform2D::Scale(1.05, 1.05);
-            modelMatrix *= transform2D::Translate(latime_carte / 2, lungime_carte / 2);
-        }
-        print_card_and_units(modelMatrix, carte);
         x += latime_carte * 1.4;
     }
+    
 
     // desenez computer hand
     x = mijlocX - (backend.computer_hand.size() / 2.0) * (latime_carte * 1.4);
