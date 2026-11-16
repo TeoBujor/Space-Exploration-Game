@@ -27,12 +27,15 @@ Backend::Backend() {
 		computer_hand.push_back(*temp);
 	}
 
-	// sa sterg asta ca e in plus
-	temp = new Carte(9);
-	temp->x = x_player_stack;
-	temp->y = y_player_stack;
-	player_hand.push_back(*temp);
-	
+	// as putea folosi asa ceva la prezentare ca sa incep in mana cu toate cartile cu abilitati
+	//for (i = 6; i <= 9; i++) {
+	//	temp = new Carte(i);
+	//	temp->x = x_player_stack;
+	//	temp->y = y_player_stack;
+	//	player_hand.push_back(*temp);
+	//}
+
+
 	// initializez stack-urile
 	for (i = 1; i <= 25; i++) {
 		temp = new Carte(i % 9 + 1);

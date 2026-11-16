@@ -31,6 +31,7 @@ namespace m1
     protected:
         glm::mat3 modelMatrix;
 
+        void Tema1::print_card_and_units(glm::mat3 modelMatrix, Carte carte);
 
         int mijlocX, mijlocY;
         int x_min_player, x_max_player;

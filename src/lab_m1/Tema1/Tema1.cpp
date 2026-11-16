@@ -276,86 +276,15 @@ void Tema1::Update(float deltaTimeSeconds)
             modelMatrix *= transform2D::Scale(1.05, 1.05);
             modelMatrix *= transform2D::Translate(latime_carte / 2, lungime_carte / 2);
         }
-
-
-        // unitatile de viata si atac
-        glm::mat3 modelMatrixUnits;
-        int line = 0, column = 0;
-        for (int unitate = 0; unitate < carte.attack; unitate++) {
-            if (unitate % 6 == 0)
-                line += lungime_carte * 0.1;
-            column = unitate % 6;
-            modelMatrixUnits = modelMatrix;
-            modelMatrixUnits *= transform2D::Translate(
-                latime_carte * 0.08 + column * latime_carte * 0.2,
-                lungime_carte * 0.3 - line);
-            RenderMesh2D(meshes["attack_unit"], shaders["VertexColor"], modelMatrixUnits);
-        }
-        line = 0, column = 0;
-        for (int unitate = 0; unitate < carte.life; unitate++) {
-            if (unitate % 4 == 0)
-                line += lungime_carte * 0.18;
-            column = unitate % 4;
-            modelMatrixUnits = modelMatrix;
-            modelMatrixUnits *= transform2D::Translate(
-                latime_carte * 0.12 + column * latime_carte * 0.25,
-                lungime_carte * 1.04 - line);
-            RenderMesh2D(meshes["life_unit"], shaders["VertexColor"], modelMatrixUnits);
-        }
-        line = 0, column = 0;
-        for (int unitate = 0; unitate < carte.mana; unitate++) {
-            if (unitate % 6 == 0)
-                line += lungime_carte * 0.1;
-            column = unitate % 6;
-            modelMatrixUnits = modelMatrix;
-            modelMatrixUnits *= transform2D::Translate(
-                latime_carte * 0.1 + column * latime_carte * 0.2,
-                lungime_carte * 0.15 - line);
-            RenderMesh2D(meshes["mana_unit_card"], shaders["VertexColor"], modelMatrixUnits);
-        }
-
-
-        // switch cu tipul cartii 
-        switch (carte.tip) {
-            case 1:
-                RenderMesh2D(meshes["carte1"], shaders["VertexColor"], modelMatrix);
-                break;
-            case 2:
-                RenderMesh2D(meshes["carte2"], shaders["VertexColor"], modelMatrix);
-                break;
-            case 3:
-                RenderMesh2D(meshes["carte3"], shaders["VertexColor"], modelMatrix);
-                break;
-            case 4:
-                RenderMesh2D(meshes["carte4"], shaders["VertexColor"], modelMatrix);
-                break;
-            case 5:
-                RenderMesh2D(meshes["carte5"], shaders["VertexColor"], modelMatrix);
-                break;
-            case 6:
-                RenderMesh2D(meshes["carte6"], shaders["VertexColor"], modelMatrix);
-                break;
-            case 7:
-                RenderMesh2D(meshes["carte7"], shaders["VertexColor"], modelMatrix);
-                break;
-            case 8:
-                RenderMesh2D(meshes["carte8"], shaders["VertexColor"], modelMatrix);
-                break;
-            case 9:
-                RenderMesh2D(meshes["carte9"], shaders["VertexColor"], modelMatrix);
-                break;
-        }
+        print_card_and_units(modelMatrix, carte);
         x += latime_carte * 1.4;
     }
-
 
     // desenez computer hand
     x = mijlocX - (backend.computer_hand.size() / 2.0) * (latime_carte * 1.4);
     x += latime_carte * 0.2;
-
     for (Carte &carte : backend.computer_hand) {
         modelMatrix = glm::mat3(1);
-
         if (abs(carte.x - x) > 5 || abs(carte.y - y_computer_hand) > 5) {
             carte.x -= (carte.x - x) * deltaTimeSeconds * 7;
             carte.y -= (carte.y - y_computer_hand) * deltaTimeSeconds * 7;
@@ -367,11 +296,9 @@ void Tema1::Update(float deltaTimeSeconds)
             carte.x = x;
             carte.y = y_computer_hand;
         }
-
         RenderMesh2D(meshes["carte_intoarsa"], shaders["VertexColor"], modelMatrix);
         x += latime_carte * 1.4;
     }
-
 
     // desenez player table
     x = mijlocX - (backend.player_table.size() / 2.0) * (latime_carte * 1.4);
@@ -381,12 +308,9 @@ void Tema1::Update(float deltaTimeSeconds)
     for (Carte &carte : backend.player_table) {
         modelMatrix = glm::mat3(1);
         i++;
-        //modelMatrix *= transform2D::Translate(x, y_min_player + 10);
-
         if (abs(carte.x - x) > 5 || abs(carte.y - (y_min_player + 10)) > 5) {
             carte.x -= (carte.x - x) * deltaTimeSeconds * 7;
             carte.y -= (carte.y - (y_min_player + 10)) * deltaTimeSeconds * 7;
-
             modelMatrix *= transform2D::Translate(carte.x, carte.y);
         }
         else {
@@ -399,111 +323,38 @@ void Tema1::Update(float deltaTimeSeconds)
                 carte.attack_shake--;
             }
         }
-
         if (selected_table == i) {
             // fa-o putin mai mare
             modelMatrix *= transform2D::Translate(latime_carte / 2, lungime_carte / 2);
             modelMatrix *= transform2D::Scale(1.3, 1.3);
             modelMatrix *= transform2D::Translate(-latime_carte / 2, -lungime_carte / 2);
         }
-        
         if (selected_table != i && logic_mouse_x > x && logic_mouse_x < x + latime_carte * 1.4 &&
             logic_mouse_y > y_min_player && logic_mouse_y < y_min_player + lungime_carte) {
             modelMatrix *= transform2D::Translate(-latime_carte / 2, -lungime_carte / 2);
             modelMatrix *= transform2D::Scale(1.05, 1.05);
             modelMatrix *= transform2D::Translate(latime_carte / 2, lungime_carte / 2);
         }
-
-        // unitatile de viata si atac
-        glm::mat3 modelMatrixUnits;
-        int line = 0, column = 0;
-        for (int unitate = 0; unitate < carte.attack; unitate++) {
-            if (unitate % 6 == 0)
-                line += lungime_carte * 0.1;
-            column = unitate % 6;
-            modelMatrixUnits = modelMatrix;
-            modelMatrixUnits *= transform2D::Translate(
-                latime_carte * 0.08 + column * latime_carte * 0.2,
-                lungime_carte * 0.3 - line);
-            RenderMesh2D(meshes["attack_unit"], shaders["VertexColor"], modelMatrixUnits);
-        }
-        line = 0, column = 0;
-        for (int unitate = 0; unitate < carte.life; unitate++) {
-            if (unitate % 4 == 0)
-                line += lungime_carte * 0.18;
-            column = unitate % 4;
-            modelMatrixUnits = modelMatrix;
-            modelMatrixUnits *= transform2D::Translate(
-                latime_carte * 0.12 + column * latime_carte * 0.25,
-                lungime_carte * 1.04 - line);
-            RenderMesh2D(meshes["life_unit"], shaders["VertexColor"], modelMatrixUnits);
-        }
-        line = 0, column = 0;
-        for (int unitate = 0; unitate < carte.mana; unitate++) {
-            if (unitate % 6 == 0)
-                line += lungime_carte * 0.1;
-            column = unitate % 6;
-            modelMatrixUnits = modelMatrix;
-            modelMatrixUnits *= transform2D::Translate(
-                latime_carte * 0.1 + column * latime_carte * 0.2,
-                lungime_carte * 0.15 - line);
-            RenderMesh2D(meshes["mana_unit_card"], shaders["VertexColor"], modelMatrixUnits);
-        }
-
-        // switch cu tipul cartii 
-        switch (carte.tip) {
-        case 1:
-            RenderMesh2D(meshes["carte1"], shaders["VertexColor"], modelMatrix);
-            break;
-        case 2:
-            RenderMesh2D(meshes["carte2"], shaders["VertexColor"], modelMatrix);
-            break;
-        case 3:
-            RenderMesh2D(meshes["carte3"], shaders["VertexColor"], modelMatrix);
-            break;
-        case 4:
-            RenderMesh2D(meshes["carte4"], shaders["VertexColor"], modelMatrix);
-            break;
-        case 5:
-            RenderMesh2D(meshes["carte5"], shaders["VertexColor"], modelMatrix);
-            break;
-        case 6:
-            RenderMesh2D(meshes["carte6"], shaders["VertexColor"], modelMatrix);
-            break;
-        case 7:
-            RenderMesh2D(meshes["carte7"], shaders["VertexColor"], modelMatrix);
-            break;
-        case 8:
-            RenderMesh2D(meshes["carte8"], shaders["VertexColor"], modelMatrix);
-            break;
-        case 9:
-            RenderMesh2D(meshes["carte9"], shaders["VertexColor"], modelMatrix);
-            break;
-        }
+        print_card_and_units(modelMatrix, carte);
         if (carte.attack_available) {
-            modelMatrixUnits = modelMatrix;
+            glm:: mat3 modelMatrixUnits = modelMatrix;
             modelMatrixUnits *= transform2D::Translate(- latime_carte * 0.05, - lungime_carte * 0.05);
             RenderMesh2D(meshes["attack_charge"], shaders["VertexColor"], modelMatrixUnits);
         }
         x += latime_carte * 1.4;
     }
 
-
     // desenez computer table
     x = mijlocX - (backend.computer_table.size() / 2.0) * (latime_carte * 1.4);
     x_first_card_computer = x;
     x += latime_carte * 0.2;
-
     i = 0;
     for (Carte &carte : backend.computer_table) {
         modelMatrix = glm::mat3(1);
         i++;
-        //modelMatrix *= transform2D::Translate(x, y_max_player  + 10);
-
         if (abs(carte.x - x) > 5 || abs(carte.y - (y_max_player + 10)) > 5) {
             carte.x -= (carte.x - x) * deltaTimeSeconds * 7;
             carte.y -= (carte.y - (y_max_player + 10)) * deltaTimeSeconds * 7;
-
             modelMatrix *= transform2D::Translate(carte.x, carte.y);
         }
         else {
@@ -516,81 +367,14 @@ void Tema1::Update(float deltaTimeSeconds)
                 carte.attack_shake--;
             }
         }
-
+        // efect de hover
         if (logic_mouse_x > x && logic_mouse_x < x + latime_carte * 1.4 &&
             logic_mouse_y > y_max_player && logic_mouse_y < y_max_player + lungime_carte) {
             modelMatrix *= transform2D::Translate(-latime_carte / 2, -lungime_carte / 2);
             modelMatrix *= transform2D::Scale(1.05, 1.05);
             modelMatrix *= transform2D::Translate(latime_carte / 2, lungime_carte / 2);
         }
-
-
-        // unitatile de viata si atac
-        glm::mat3 modelMatrixUnits;
-        int line = 0, column = 0;
-        for (int unitate = 0; unitate < carte.attack; unitate++) {
-            if (unitate % 6 == 0)
-                line += lungime_carte * 0.1;
-            column = unitate % 6;
-            modelMatrixUnits = modelMatrix;
-            modelMatrixUnits *= transform2D::Translate(
-                latime_carte * 0.08 + column * latime_carte * 0.2,
-                lungime_carte * 0.3 - line);
-            RenderMesh2D(meshes["attack_unit"], shaders["VertexColor"], modelMatrixUnits);
-        }
-        line = 0, column = 0;
-        for (int unitate = 0; unitate < carte.life; unitate++) {
-            if (unitate % 4 == 0)
-                line += lungime_carte * 0.18;
-            column = unitate % 4;
-            modelMatrixUnits = modelMatrix;
-            modelMatrixUnits *= transform2D::Translate(
-                latime_carte * 0.12 + column * latime_carte * 0.25,
-                lungime_carte * 1.04 - line);
-            RenderMesh2D(meshes["life_unit"], shaders["VertexColor"], modelMatrixUnits);
-        }
-        line = 0, column = 0;
-        for (int unitate = 0; unitate < carte.mana; unitate++) {
-            if (unitate % 6 == 0)
-                line += lungime_carte * 0.1;
-            column = unitate % 6;
-            modelMatrixUnits = modelMatrix;
-            modelMatrixUnits *= transform2D::Translate(
-                latime_carte * 0.1 + column * latime_carte * 0.2,
-                lungime_carte * 0.15 - line);
-            RenderMesh2D(meshes["mana_unit_card"], shaders["VertexColor"], modelMatrixUnits);
-        }
-
-        // switch cu tipul cartii 
-        switch (carte.tip) {
-        case 1:
-            RenderMesh2D(meshes["carte1"], shaders["VertexColor"], modelMatrix);
-            break;
-        case 2:
-            RenderMesh2D(meshes["carte2"], shaders["VertexColor"], modelMatrix);
-            break;
-        case 3:
-            RenderMesh2D(meshes["carte3"], shaders["VertexColor"], modelMatrix);
-            break;
-        case 4:
-            RenderMesh2D(meshes["carte4"], shaders["VertexColor"], modelMatrix);
-            break;
-        case 5:
-            RenderMesh2D(meshes["carte5"], shaders["VertexColor"], modelMatrix);
-            break;
-        case 6:
-            RenderMesh2D(meshes["carte6"], shaders["VertexColor"], modelMatrix);
-            break;
-        case 7:
-            RenderMesh2D(meshes["carte7"], shaders["VertexColor"], modelMatrix);
-            break;
-        case 8:
-            RenderMesh2D(meshes["carte8"], shaders["VertexColor"], modelMatrix);
-            break;
-        case 9:
-            RenderMesh2D(meshes["carte9"], shaders["VertexColor"], modelMatrix);
-            break;
-        }
+        print_card_and_units(modelMatrix, carte);
         x += latime_carte * 1.4;
     }
 
@@ -605,7 +389,6 @@ void Tema1::Update(float deltaTimeSeconds)
         modelMatrix *= transform2D::Translate(x_player_stack, y_computer_stack);
         RenderMesh2D(meshes["carte_intoarsa"], shaders["VertexColor"], modelMatrix);
     }
-
 
     // desenez unitatile de mana
     for (int j = 1; j <= 10; j++) {
@@ -700,34 +483,93 @@ void Tema1::Update(float deltaTimeSeconds)
 
 }
 
-
 void Tema1::FrameEnd()
 {
 }
 
+void Tema1::print_card_and_units(glm::mat3 modelMatrix, Carte carte) {
+    // unitatile de viata si atac
+    glm::mat3 modelMatrixUnits;
+    int line = 0, column = 0;
+    for (int unitate = 0; unitate < carte.attack; unitate++) {
+        if (unitate % 6 == 0)
+            line += lungime_carte * 0.1;
+        column = unitate % 6;
+        modelMatrixUnits = modelMatrix;
+        modelMatrixUnits *= transform2D::Translate(
+            latime_carte * 0.08 + column * latime_carte * 0.2,
+            lungime_carte * 0.3 - line);
+        RenderMesh2D(meshes["attack_unit"], shaders["VertexColor"], modelMatrixUnits);
+    }
+    line = 0, column = 0;
+    for (int unitate = 0; unitate < carte.life; unitate++) {
+        if (unitate % 4 == 0)
+            line += lungime_carte * 0.18;
+        column = unitate % 4;
+        modelMatrixUnits = modelMatrix;
+        modelMatrixUnits *= transform2D::Translate(
+            latime_carte * 0.12 + column * latime_carte * 0.25,
+            lungime_carte * 1.04 - line);
+        RenderMesh2D(meshes["life_unit"], shaders["VertexColor"], modelMatrixUnits);
+    }
+    line = 0, column = 0;
+    for (int unitate = 0; unitate < carte.mana; unitate++) {
+        if (unitate % 6 == 0)
+            line += lungime_carte * 0.1;
+        column = unitate % 6;
+        modelMatrixUnits = modelMatrix;
+        modelMatrixUnits *= transform2D::Translate(
+            latime_carte * 0.1 + column * latime_carte * 0.2,
+            lungime_carte * 0.15 - line);
+        RenderMesh2D(meshes["mana_unit_card"], shaders["VertexColor"], modelMatrixUnits);
+    }
+    // switch cu tipul cartii 
+    switch (carte.tip) {
+    case 1:
+        RenderMesh2D(meshes["carte1"], shaders["VertexColor"], modelMatrix);
+        break;
+    case 2:
+        RenderMesh2D(meshes["carte2"], shaders["VertexColor"], modelMatrix);
+        break;
+    case 3:
+        RenderMesh2D(meshes["carte3"], shaders["VertexColor"], modelMatrix);
+        break;
+    case 4:
+        RenderMesh2D(meshes["carte4"], shaders["VertexColor"], modelMatrix);
+        break;
+    case 5:
+        RenderMesh2D(meshes["carte5"], shaders["VertexColor"], modelMatrix);
+        break;
+    case 6:
+        RenderMesh2D(meshes["carte6"], shaders["VertexColor"], modelMatrix);
+        break;
+    case 7:
+        RenderMesh2D(meshes["carte7"], shaders["VertexColor"], modelMatrix);
+        break;
+    case 8:
+        RenderMesh2D(meshes["carte8"], shaders["VertexColor"], modelMatrix);
+        break;
+    case 9:
+        RenderMesh2D(meshes["carte9"], shaders["VertexColor"], modelMatrix);
+        break;
+    }
+}
 
 /*
  *  These are callback functions. To find more about callbacks and
  *  how they behave, see `input_controller.h`.
  */
-
-
 void Tema1::OnInputUpdate(float deltaTime, int mods)
 {
-
     // masina
     //if (window->KeyHold(GLFW_KEY_D)) {
     //    unghi_masina -= deltaTime * 2;
     //}
 }
-
-
 void Tema1::OnKeyPress(int key, int mods)
 {
     // Add key press event
 }
-
-
 void Tema1::OnKeyRelease(int key, int mods)
 {
     // Add key release event
@@ -897,19 +739,11 @@ void Tema1::OnMouseBtnRelease(int mouseX, int mouseY, int button, int mods)
         backend.player_table.push_back(backend.player_hand.at(selected - 1));
         backend.player_hand.erase(backend.player_hand.begin() + selected - 1);
     }
-
-    
     selected = -1;
-
 }
-
-
 void Tema1::OnMouseScroll(int mouseX, int mouseY, int offsetX, int offsetY)
 {
 }
-
-
 void Tema1::OnWindowResize(int width, int height)
 {
-
 }
