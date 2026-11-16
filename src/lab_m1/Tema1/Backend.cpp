@@ -27,14 +27,20 @@ Backend::Backend() {
 		computer_hand.push_back(*temp);
 	}
 
+	// sa sterg asta ca e in plus
+	temp = new Carte(9);
+	temp->x = x_player_stack;
+	temp->y = y_player_stack;
+	player_hand.push_back(*temp);
+	
 	// initializez stack-urile
 	for (i = 1; i <= 25; i++) {
-		temp = new Carte(i % 5 + 1);
+		temp = new Carte(i % 9 + 1);
 		temp->x = x_player_stack;
 		temp->y = y_player_stack;
 		player_stack.push_back(*temp);
 
-		temp = new Carte(i % 5 + 1);
+		temp = new Carte(i % 9 + 1);
 		temp->x = x_player_stack;
 		temp->y = y_computer_stack;
 		computer_stack.push_back(*temp);
@@ -58,26 +64,20 @@ void Backend::attack(int player_card_index, int computer_card_index) {
 		return;
 	if (computer_card_index < 1 || computer_card_index > computer_table.size()) 
 		return;
-
 	Carte &player_card = player_table.at(player_card_index - 1);
 	Carte &computer_card = computer_table.at(computer_card_index - 1);
-	
-	if (player_card.attack_available == true)
-		player_card.attack_available = false;
-	else
-		return;
-
 	// daca are tank sunt obligat sa-l atac
 	if (computer_tank != -1 && computer_card.tip != 8) {
 		return;
 	}
-
+	if (player_card.attack_available == true)
+		player_card.attack_available = false;
+	else
+		return;
 	computer_card.attack_shake = 5;
 	player_card.attack_shake = 5;
-	
 	computer_card.life -= player_card.attack;
 	player_card.life -= computer_card.attack;
-
 	// daca este lifesteal
 	if (player_card.tip == 6)
 		player_hero.life += player_card.attack;
@@ -111,21 +111,17 @@ void Backend::attack(int player_card_index, int computer_card_index) {
 		}
 	}
 }
-
 void Backend::computer_attack(int player_card_index, int computer_card_index) {
 	Carte& player_card = player_table.at(player_card_index - 1);
 	Carte& computer_card = computer_table.at(computer_card_index - 1);
-
-	if (computer_card.attack_available == true)
-		computer_card.attack_available = false;
-	else
-		return;
-
 	// daca are tank sunt obligat sa-l atac
 	if (player_tank != -1 && player_card.tip != 8) {
 		return;
 	}
-
+	if (computer_card.attack_available == true)
+		computer_card.attack_available = false;
+	else
+		return;
 	computer_card.attack_shake = 5;
 	player_card.attack_shake = 5;
 	computer_card.life -= player_card.attack;
@@ -163,17 +159,16 @@ void Backend::computer_attack(int player_card_index, int computer_card_index) {
 		}
 	}
 }
-
 void Backend::attack_computer_hero(int player_card_index) {
 	Carte& player_card = player_table.at(player_card_index - 1);
-	if (player_card.attack_available == true)
-		player_card.attack_available = false;
-	else
-		return;
 	// daca are tank sunt obligat sa-l atac
 	if (computer_tank != -1) {
 		return;
 	}
+	if (player_card.attack_available == true)
+		player_card.attack_available = false;
+	else
+		return;
 	computer_hero.life -= player_card.attack;
 	// daca este lifesteal
 	if (player_card.tip == 6)
@@ -181,20 +176,20 @@ void Backend::attack_computer_hero(int player_card_index) {
 	if (computer_hero.life <= 0) {
 		std::cout << "eroul computerului a fost omorat";
 		joc_incheiat = true;
+		castigator = 0;
 	}
 }
 void Backend::attack_player_hero(int computer_card_index) {
 	std::cout << "atac eroul playerului" << "\n";
-
 	Carte& computer_card = computer_table.at(computer_card_index - 1);
-	if (computer_card.attack_available == true)
-		computer_card.attack_available = false;
-	else
-		return;
 	// daca are tank sunt obligat sa-l atac
 	if (player_tank != -1) {
 		return;
 	}
+	if (computer_card.attack_available == true)
+		computer_card.attack_available = false;
+	else
+		return;
 	player_hero.life -= computer_card.attack;
 	// daca este lifesteal
 	if (computer_card.tip == 6)
@@ -202,6 +197,7 @@ void Backend::attack_player_hero(int computer_card_index) {
 	if (player_hero.life <= 0) {
 		std::cout << "eroul playerului a fost omorat";
 		joc_incheiat = true;
+		castigator = 1;
 	}
 }
 

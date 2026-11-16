@@ -21,6 +21,7 @@ public:
 	int player_mana, computer_mana, max_mana;
 	int runda;
 	bool joc_incheiat = false;
+	int castigator;
 	float timp_ramas = 30;
 
 	// vectori cu carti

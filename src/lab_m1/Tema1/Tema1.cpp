@@ -91,12 +91,12 @@ void Tema1::Init()
         latime_carte * 3, glm::vec3(1, 0, 0), true);
     AddMeshToList(attack_unit);
     Mesh* mana_unit_card = desene::Circle("mana_unit_card", default_corner,
-        latime_carte * 0.06, glm::vec3(0, 0.15, 0.99), true);
+        latime_carte * 0.06, glm::vec3(0.2, 0.6, 1), true);
     AddMeshToList(mana_unit_card);
 
     // as putea sa afisez mana separat daca nu mai incape pe carte
     Mesh* mana_unit = desene::CreateRectangle("mana_unit", default_corner,
-        latime_carte / 10, latime_carte / 10, glm::vec3(0, 0.15, 0.99), true);
+        latime_carte / 10, latime_carte / 10, glm::vec3(0.2, 0.6, 1), true);
     AddMeshToList(mana_unit);
     Mesh* mana_unit_used = desene::CreateRectangle("mana_unit_used", default_corner,
         latime_carte / 10, latime_carte / 10, glm::vec3(1, 1, 1), true);
@@ -125,6 +125,14 @@ void Tema1::Init()
     AddMeshToList(carte4);
     Mesh* carte5 = desene::Carte5("carte5", default_corner, true);
     AddMeshToList(carte5);
+    Mesh* carte6 = desene::Carte6("carte6", default_corner, true);
+    AddMeshToList(carte6);
+    Mesh* carte7 = desene::Carte7("carte7", default_corner, true);
+    AddMeshToList(carte7);
+    Mesh* carte8 = desene::Carte8("carte8", default_corner, true);
+    AddMeshToList(carte8);
+    Mesh* carte9 = desene::Carte9("carte9", default_corner, true);
+    AddMeshToList(carte9);
 
     Mesh* carte_intoarsa = desene::CreateRectangle("carte_intoarsa", default_corner, desene::latime_carte, desene::lungime_carte, glm::vec3(0.4, 0.4, 0.4), true);
     AddMeshToList(carte_intoarsa);
@@ -148,6 +156,32 @@ void Tema1::Update(float deltaTimeSeconds)
 {
     if (backend.joc_incheiat) {
         // desen de finalizare a jocului
+        if (backend.castigator == 0) {
+            modelMatrix = glm::mat3(1);
+            modelMatrix *= transform2D::Translate(window->GetResolution().x / 2, 100);
+            modelMatrix *= transform2D::Rotate(3.14 / 4);
+            modelMatrix *= transform2D::Scale(2, 3.5);
+            RenderMesh2D(meshes["timer"], shaders["VertexColor"], modelMatrix);
+            modelMatrix = glm::mat3(1);
+            modelMatrix *= transform2D::Translate(window->GetResolution().x / 2, 100);
+            modelMatrix *= transform2D::Rotate(-3.14 / 4);
+            modelMatrix *= transform2D::Scale(2, 3.5);
+            RenderMesh2D(meshes["timer"], shaders["VertexColor"], modelMatrix);
+        }
+        else
+        {
+            modelMatrix = glm::mat3(1);
+            modelMatrix *= transform2D::Translate(window->GetResolution().x / 2 + 150, 100);
+            modelMatrix *= transform2D::Rotate(3.14 / 4);
+            modelMatrix *= transform2D::Scale(2, 4);
+            RenderMesh2D(meshes["timer_fundal"], shaders["VertexColor"], modelMatrix);
+            modelMatrix = glm::mat3(1);
+            modelMatrix *= transform2D::Translate(window->GetResolution().x / 2 - 130, 140);
+            modelMatrix *= transform2D::Rotate(-3.14 / 4);
+            modelMatrix *= transform2D::Scale(2, 4);
+            RenderMesh2D(meshes["timer_fundal"], shaders["VertexColor"], modelMatrix);
+        }
+
         return;
     }
 
@@ -208,6 +242,7 @@ void Tema1::Update(float deltaTimeSeconds)
     // si toate celelalte
     x += latime_carte * 0.2;
     int i = 0;
+
     for (Carte &carte : backend.player_hand) {
         modelMatrix = glm::mat3(1);
         i ++;
@@ -234,6 +269,7 @@ void Tema1::Update(float deltaTimeSeconds)
                 carte.y = y_player_hand;
             }
         }
+        // efect de hover
         if (selected != i && logic_mouse_x > x && logic_mouse_x < x + latime_carte * 1.4 &&
             logic_mouse_y > y_player_hand && logic_mouse_y < y_player_hand + lungime_carte) {
             modelMatrix *= transform2D::Translate(-latime_carte / 2, -lungime_carte / 2);
@@ -295,6 +331,18 @@ void Tema1::Update(float deltaTimeSeconds)
                 break;
             case 5:
                 RenderMesh2D(meshes["carte5"], shaders["VertexColor"], modelMatrix);
+                break;
+            case 6:
+                RenderMesh2D(meshes["carte6"], shaders["VertexColor"], modelMatrix);
+                break;
+            case 7:
+                RenderMesh2D(meshes["carte7"], shaders["VertexColor"], modelMatrix);
+                break;
+            case 8:
+                RenderMesh2D(meshes["carte8"], shaders["VertexColor"], modelMatrix);
+                break;
+            case 9:
+                RenderMesh2D(meshes["carte9"], shaders["VertexColor"], modelMatrix);
                 break;
         }
         x += latime_carte * 1.4;
@@ -419,6 +467,18 @@ void Tema1::Update(float deltaTimeSeconds)
         case 5:
             RenderMesh2D(meshes["carte5"], shaders["VertexColor"], modelMatrix);
             break;
+        case 6:
+            RenderMesh2D(meshes["carte6"], shaders["VertexColor"], modelMatrix);
+            break;
+        case 7:
+            RenderMesh2D(meshes["carte7"], shaders["VertexColor"], modelMatrix);
+            break;
+        case 8:
+            RenderMesh2D(meshes["carte8"], shaders["VertexColor"], modelMatrix);
+            break;
+        case 9:
+            RenderMesh2D(meshes["carte9"], shaders["VertexColor"], modelMatrix);
+            break;
         }
         if (carte.attack_available) {
             modelMatrixUnits = modelMatrix;
@@ -518,6 +578,18 @@ void Tema1::Update(float deltaTimeSeconds)
         case 5:
             RenderMesh2D(meshes["carte5"], shaders["VertexColor"], modelMatrix);
             break;
+        case 6:
+            RenderMesh2D(meshes["carte6"], shaders["VertexColor"], modelMatrix);
+            break;
+        case 7:
+            RenderMesh2D(meshes["carte7"], shaders["VertexColor"], modelMatrix);
+            break;
+        case 8:
+            RenderMesh2D(meshes["carte8"], shaders["VertexColor"], modelMatrix);
+            break;
+        case 9:
+            RenderMesh2D(meshes["carte9"], shaders["VertexColor"], modelMatrix);
+            break;
         }
         x += latime_carte * 1.4;
     }
@@ -563,9 +635,12 @@ void Tema1::Update(float deltaTimeSeconds)
     glm::mat3 modelMatrixUnits;
     float line = 0, column = 0;
     for (int unitate = 0; unitate < backend.player_hero.life; unitate++) {
-        if (unitate % 5 == 0)
+        if (unitate % 5 == 0 && unitate < 30)
             line += lungime_carte * 0.16;
-		column = unitate % 5;
+        if (unitate < 30)
+            column = unitate % 5;
+        else
+            column = unitate - 30 + 5;
         modelMatrixUnits = modelMatrix;
         modelMatrixUnits *= transform2D::Translate(
             latime_carte * 0.02 + column * latime_carte * 0.23,
@@ -750,7 +825,7 @@ void Tema1::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods)
     // verific daca am selectat ceva de pe player table
     if (window->GetResolution().y - mouseY < y_max_player * window->GetResolution().y / 720 &&
         window->GetResolution().y - mouseY > y_min_player * window->GetResolution().y / 720 &&
-        mouseX > x_min_player * window->GetResolution().x / 1280 &&
+        mouseX > x_first_card_player * window->GetResolution().x / 1280 &&
         mouseX < (x_first_card_player + latime_carte * 1.4 * backend.player_table.size()) *
         window->GetResolution().x / 1280) {
         
@@ -761,9 +836,6 @@ void Tema1::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods)
     }
     else
         selected_table = -1;
-    
-
-    
 
 
     cout << "selected_computer_table = " << selected_computer_table << "\n";

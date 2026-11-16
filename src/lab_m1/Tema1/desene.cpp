@@ -14,8 +14,8 @@ Mesh* desene::Carte1(
     bool fill)
 {
     glm::vec3 corner = leftBottomCorner;
-    glm::vec3 card_color = glm::vec3(0.6, 0.35, 0.15);
-    glm::vec3 drawing_color = glm::vec3(0.15, 0.15, 0.55);
+    glm::vec3 card_color = glm::vec3(0.3, 0.3, 0);
+    glm::vec3 drawing_color = glm::vec3(0, 0, 0.8);
 
 
     std::vector<VertexFormat> vertices =
@@ -26,7 +26,7 @@ Mesh* desene::Carte1(
         VertexFormat(corner + glm::vec3(latime_carte, lungime_carte, 0), card_color),
         VertexFormat(corner + glm::vec3(0, lungime_carte, 0), card_color),
 
-        // triunghi in mijloc
+        // triunghi
         VertexFormat(corner + glm::vec3(30, 30, 0), drawing_color),
         VertexFormat(corner + glm::vec3(80, 30, 0), drawing_color),
         VertexFormat(corner + glm::vec3(55, 90, 0), drawing_color),
@@ -55,8 +55,8 @@ Mesh* desene::Carte2(
     bool fill)
 {
     glm::vec3 corner = leftBottomCorner;
-    glm::vec3 card_color = glm::vec3(0.6, 0.35, 0.15);
-    glm::vec3 drawing_color = glm::vec3(0.15, 0.15, 0.55);
+    glm::vec3 card_color = glm::vec3(0.3, 0, 0.3);
+    glm::vec3 drawing_color = glm::vec3(0, 0, 0.8);
 
 
     std::vector<VertexFormat> vertices =
@@ -67,7 +67,7 @@ Mesh* desene::Carte2(
         VertexFormat(corner + glm::vec3(latime_carte, lungime_carte, 0), card_color),
         VertexFormat(corner + glm::vec3(0, lungime_carte, 0), card_color),
 
-        // romb in mijloc
+        // romb scobit
         VertexFormat(corner + glm::vec3(60, 40, 0), drawing_color),
         VertexFormat(corner + glm::vec3(80, 65, 0), drawing_color),
         VertexFormat(corner + glm::vec3(60, 90, 0), drawing_color),
@@ -101,8 +101,10 @@ Mesh* desene::Carte3(
     bool fill)
 {
     glm::vec3 corner = leftBottomCorner;
-    glm::vec3 card_color = glm::vec3(0.4, 0.2, 0.2);
-    glm::vec3 drawing_color = glm::vec3(0.2, 0.35, 0.2);
+    glm::vec3 corner_shape = corner + glm::vec3(latime_carte * 0.5, lungime_carte * 0.3, 0);
+
+    glm::vec3 card_color = glm::vec3(0, 0.3, 0.9);
+    glm::vec3 drawing_color = glm::vec3(0, 0.1, 0);
 
 
     std::vector<VertexFormat> vertices =
@@ -113,11 +115,11 @@ Mesh* desene::Carte3(
         VertexFormat(corner + glm::vec3(latime_carte, lungime_carte, 0), card_color),
         VertexFormat(corner + glm::vec3(0, lungime_carte, 0), card_color),
 
-        // romb in mijloc
-        VertexFormat(corner + glm::vec3(60, 40, 0), drawing_color),
-        VertexFormat(corner + glm::vec3(80, 65, 0), drawing_color),
-        VertexFormat(corner + glm::vec3(60, 90, 0), drawing_color),
-        VertexFormat(corner + glm::vec3(40, 65, 0), drawing_color),
+        // patrat
+        VertexFormat(corner_shape, drawing_color),
+        VertexFormat(corner_shape + glm::vec3(40, 0, 0), drawing_color),
+        VertexFormat(corner_shape + glm::vec3(0, 40, 0), drawing_color),
+        VertexFormat(corner_shape + glm::vec3(40, 40, 0), drawing_color),
 
     };
 
@@ -139,18 +141,14 @@ Mesh* desene::Carte3(
 
 
 
-
-
-
-
 Mesh* desene::Carte4(
     const std::string& name,
     glm::vec3 leftBottomCorner,
     bool fill)
 {
     glm::vec3 corner = leftBottomCorner;
-    glm::vec3 card_color = glm::vec3(0.2, 0.2, 0.35);
-    glm::vec3 drawing_color = glm::vec3(0.2, 0.2, 0.5);
+    glm::vec3 card_color = glm::vec3(0.6, 0, 0);
+    glm::vec3 drawing_color = glm::vec3(0, 0, 0.5);
 
 
     std::vector<VertexFormat> vertices =
@@ -161,7 +159,7 @@ Mesh* desene::Carte4(
         VertexFormat(corner + glm::vec3(latime_carte, lungime_carte, 0), card_color),
         VertexFormat(corner + glm::vec3(0, lungime_carte, 0), card_color),
 
-        // romb in mijloc
+        // romb
         VertexFormat(corner + glm::vec3(60, 40, 0), drawing_color),
         VertexFormat(corner + glm::vec3(80, 65, 0), drawing_color),
         VertexFormat(corner + glm::vec3(60, 90, 0), drawing_color),
@@ -170,16 +168,7 @@ Mesh* desene::Carte4(
     };
 
     Mesh* carte4 = new Mesh(name);
-    std::vector<unsigned int> indices = { 4, 5, 6, 5, 6, 7, 0, 1, 2, 3, 0, 2 };
-
-    if (!fill) {
-        carte4->SetDrawMode(GL_LINE_LOOP);
-    }
-    //else {
-    //    // Draw 2 triangles. Add the remaining 2 indices
-    //    indices.push_back(0);
-    //    indices.push_back(2);
-    //}
+    std::vector<unsigned int> indices = { 7, 5, 4, 5, 6, 7, 0, 1, 2, 3, 0, 2 };
 
     carte4->InitFromData(vertices, indices);
     return carte4;
@@ -193,8 +182,9 @@ Mesh* desene::Carte5(
     bool fill)
 {
     glm::vec3 corner = leftBottomCorner;
-    glm::vec3 card_color = glm::vec3(0.65, 0.2, 0.2);
-    glm::vec3 drawing_color = glm::vec3(0.2, 0.6, 0.2);
+    glm::vec3 corner_shape = corner + glm::vec3(latime_carte * 0.5, lungime_carte * 0.4, 0);
+    glm::vec3 card_color = glm::vec3(0, 0.2, 0);
+    glm::vec3 drawing_color = glm::vec3(0, 0.9, 0);
 
 
     std::vector<VertexFormat> vertices =
@@ -205,29 +195,165 @@ Mesh* desene::Carte5(
         VertexFormat(corner + glm::vec3(latime_carte, lungime_carte, 0), card_color),
         VertexFormat(corner + glm::vec3(0, lungime_carte, 0), card_color),
 
-        // romb in mijloc
-        VertexFormat(corner + glm::vec3(60, 40, 0), drawing_color),
-        VertexFormat(corner + glm::vec3(80, 65, 0), drawing_color),
-        VertexFormat(corner + glm::vec3(60, 90, 0), drawing_color),
-        VertexFormat(corner + glm::vec3(40, 65, 0), drawing_color),
+        // dreptunghi orizontal
+        VertexFormat(corner_shape, drawing_color),
+        VertexFormat(corner_shape + glm::vec3(40, 0, 0), drawing_color),
+        VertexFormat(corner_shape + glm::vec3(0, 10, 0), drawing_color),
+        VertexFormat(corner_shape + glm::vec3(40, 10, 0), drawing_color),
 
     };
 
     Mesh* carte5 = new Mesh(name);
     std::vector<unsigned int> indices = { 4, 5, 6, 5, 6, 7, 0, 1, 2, 3, 0, 2 };
 
-    if (!fill) {
-        carte5->SetDrawMode(GL_LINE_LOOP);
-    }
-    //else {
-    //    // Draw 2 triangles. Add the remaining 2 indices
-    //    indices.push_back(0);
-    //    indices.push_back(2);
-    //}
-
     carte5->InitFromData(vertices, indices);
     return carte5;
 }
+
+
+Mesh* desene::Carte6(
+    const std::string& name,
+    glm::vec3 leftBottomCorner,
+    bool fill)
+{
+    glm::vec3 corner = leftBottomCorner;
+    glm::vec3 corner_shape = corner + glm::vec3(latime_carte * 0.8, lungime_carte * 0.35, 0);
+    glm::vec3 card_color = glm::vec3(0, 0.2, 0);
+    glm::vec3 drawing_color = glm::vec3(0, 0.9, 0);
+
+
+    std::vector<VertexFormat> vertices =
+    {
+        // dreptunghi fundal
+        VertexFormat(corner, card_color),
+        VertexFormat(corner + glm::vec3(latime_carte, 0, 0), card_color),
+        VertexFormat(corner + glm::vec3(latime_carte, lungime_carte, 0), card_color),
+        VertexFormat(corner + glm::vec3(0, lungime_carte, 0), card_color),
+
+        // dreptunghi vertical
+        VertexFormat(corner_shape, drawing_color),
+        VertexFormat(corner_shape + glm::vec3(10, 0, 0), drawing_color),
+        VertexFormat(corner_shape + glm::vec3(0, 40, 0), drawing_color),
+        VertexFormat(corner_shape + glm::vec3(10, 40, 0), drawing_color),
+
+    };
+
+    Mesh* carte6 = new Mesh(name);
+    std::vector<unsigned int> indices = { 4, 5, 6, 5, 6, 7, 0, 1, 2, 3, 0, 2 };
+
+    carte6->InitFromData(vertices, indices);
+    return carte6;
+}
+
+
+
+// desenez cartea de charge cu o randunica pe ea
+Mesh* desene::Carte7(
+    const std::string& name,
+    glm::vec3 leftBottomCorner,
+    bool fill)
+{
+    glm::vec3 corner = leftBottomCorner;
+    glm::vec3 card_color = glm::vec3(0, 0, 0.8);
+    glm::vec3 drawing_color = glm::vec3(0.8, 0.1, 0.1);
+
+
+    std::vector<VertexFormat> vertices =
+    {
+        // dreptunghi fundal
+        VertexFormat(corner, card_color),
+        VertexFormat(corner + glm::vec3(latime_carte, 0, 0), card_color),
+        VertexFormat(corner + glm::vec3(latime_carte, lungime_carte, 0), card_color),
+        VertexFormat(corner + glm::vec3(0, lungime_carte, 0), card_color),
+
+        // triunghi in mijloc
+        VertexFormat(corner + glm::vec3(60, 80, 0), drawing_color),
+        VertexFormat(corner + glm::vec3(80, 65, 0), drawing_color),
+        VertexFormat(corner + glm::vec3(60, 90, 0), drawing_color),
+        VertexFormat(corner + glm::vec3(40, 65, 0), drawing_color),
+    };
+
+    Mesh* carte7 = new Mesh(name);
+    std::vector<unsigned int> indices = { 7, 6, 4, 5, 6, 4, 0, 1, 2, 3, 0, 2 };
+
+
+    carte7->InitFromData(vertices, indices);
+    return carte7;
+}
+
+// desenez carte de tip tank cu trapez pe ea
+Mesh* desene::Carte8(
+    const std::string& name,
+    glm::vec3 leftBottomCorner,
+    bool fill)
+{
+    glm::vec3 corner = leftBottomCorner;
+    glm::vec3 corner_shape = corner + glm::vec3(latime_carte * 0.5, lungime_carte * 0.4, 0);
+    glm::vec3 card_color = glm::vec3(0.6, 0.6, 0.6);
+    glm::vec3 drawing_color = glm::vec3(0, 0, 0.8);
+
+
+    std::vector<VertexFormat> vertices =
+    {
+        // dreptunghi fundal
+        VertexFormat(corner, card_color),
+        VertexFormat(corner + glm::vec3(latime_carte, 0, 0), card_color),
+        VertexFormat(corner + glm::vec3(latime_carte, lungime_carte, 0), card_color),
+        VertexFormat(corner + glm::vec3(0, lungime_carte, 0), card_color),
+
+        // trapez
+        VertexFormat(corner_shape, drawing_color),
+        VertexFormat(corner_shape + glm::vec3(40, 0, 0), drawing_color),
+        VertexFormat(corner_shape + glm::vec3(10, 30, 0), drawing_color),
+        VertexFormat(corner_shape + glm::vec3(30, 30, 0), drawing_color),
+
+    };
+
+    Mesh* carte8 = new Mesh(name);
+    std::vector<unsigned int> indices = { 4, 5, 6, 5, 6, 7, 0, 1, 2, 3, 0, 2 };
+    carte8->InitFromData(vertices, indices);
+    return carte8;
+}
+
+// desenez cartea de tip silence cu hexagon pe ea
+Mesh* desene::Carte9(
+    const std::string& name,
+    glm::vec3 leftBottomCorner,
+    bool fill)
+{
+    glm::vec3 corner = leftBottomCorner;
+    glm::vec3 corner_shape = corner + glm::vec3(latime_carte * 0.5, lungime_carte * 0.4, 0);
+    glm::vec3 card_color = glm::vec3(0.4, 0.4, 0.4);
+    glm::vec3 drawing_color = glm::vec3(0.8, 0.1, 0.1);
+
+
+    std::vector<VertexFormat> vertices =
+    {
+        // dreptunghi fundal
+        VertexFormat(corner, card_color),
+        VertexFormat(corner + glm::vec3(latime_carte, 0, 0), card_color),
+        VertexFormat(corner + glm::vec3(latime_carte, lungime_carte, 0), card_color),
+        VertexFormat(corner + glm::vec3(0, lungime_carte, 0), card_color),
+
+        // hexagon
+        VertexFormat(corner_shape, drawing_color),//stanga jos
+        VertexFormat(corner_shape + glm::vec3(20, 0, 0), drawing_color), // drapta jos 
+        VertexFormat(corner_shape + glm::vec3(30, 15, 0), drawing_color), // dreapta mijloc
+        VertexFormat(corner_shape + glm::vec3(20, 30, 0), drawing_color), // dreapta sus
+        VertexFormat(corner_shape + glm::vec3(0, 30, 0), drawing_color), // stanga sus
+        VertexFormat(corner_shape + glm::vec3(-10, 15, 0), drawing_color), // stanga mijloc
+    };
+
+    Mesh* carte9 = new Mesh(name);
+    std::vector<unsigned int> indices = { 4, 5, 6, 4, 6, 7, 4, 7, 8, 4, 8, 9, 0, 1, 2, 3, 0, 2 };
+
+    carte9->InitFromData(vertices, indices);
+    return carte9;
+}
+
+
+
+
 
 
 
@@ -332,7 +458,7 @@ Mesh* desene::CreateSquare(
 }
 
 
-
+// desenez sabie
 Mesh* desene::Sword(
     const std::string& name,
     glm::vec3 leftBottomCorner,

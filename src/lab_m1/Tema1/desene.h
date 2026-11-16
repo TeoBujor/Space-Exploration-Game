@@ -31,5 +31,9 @@ namespace desene
     Mesh* Carte3(const std::string& name, glm::vec3 leftBottomCorner, bool fill = false);
     Mesh* Carte4(const std::string& name, glm::vec3 leftBottomCorner, bool fill = false);
     Mesh* Carte5(const std::string& name, glm::vec3 leftBottomCorner, bool fill = false);
+    Mesh* Carte6(const std::string& name, glm::vec3 leftBottomCorner, bool fill = false);
+    Mesh* Carte7(const std::string& name, glm::vec3 leftBottomCorner, bool fill = false);
+    Mesh* Carte8(const std::string& name, glm::vec3 leftBottomCorner, bool fill = false);
+    Mesh* Carte9(const std::string& name, glm::vec3 leftBottomCorner, bool fill = false);
 
 }
