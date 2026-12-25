@@ -28,7 +28,7 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		G = 0.8;
 		B = 0.4;
 		attack = 1;
-		this->raza = 10 + inel * 10;
+		this->raza = 10 + inel * 30;
 		this->dim = 2;
 		
 		break;
@@ -40,7 +40,7 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		G = 0.5;
 		B = 0.6;
 		attack = 1;
-		this->raza = 10 + inel * 10;
+		this->raza = 10 + inel * 30;
 		this->dim = 4;
 		break;
 	}
@@ -51,7 +51,7 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		G = 0.6;
 		B = 0.2;
 		attack = 1;
-		this->raza = 10 + inel * 10;
+		this->raza = 10 + inel * 30;
 		this->dim = 8;
 		break;
 	}
@@ -61,7 +61,7 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		R = 1;
 		G = 0.6;
 		B = 0;
-		this->raza = 10 + inel * 10;
+		this->raza = 10 + inel * 30;
 		this->dim = 10;
 		break;
 	}
@@ -72,7 +72,7 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		G = 0.2;
 		B = 0.6;
 		attack = 1;
-		this->raza = 10 + inel * 10;
+		this->raza = 10 + inel * 30;
 		this->dim = 5;
 		break;
 	}
@@ -83,7 +83,7 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		G = 0.2;
 		B = 0.6;
 		attack = 1;
-		this->raza = inel * 10 + 10 + dim_parinte;
+		this->raza = inel * 30 + 10 + dim_parinte;
 		this->dim = 1;
 		break;
 	}

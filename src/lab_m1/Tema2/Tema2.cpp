@@ -1,5 +1,5 @@
 #include "lab_m1/Tema2/Tema2.h"
-// fiser Tema2
+#include "lab_m1/Tema2/Shapes.h"
 
 #include <vector>
 #include <string>
@@ -32,17 +32,25 @@ void Tema2::Init()
     camera = new implemented::Camera();
     camera->Set(glm::vec3(0, 2, 30), glm::vec3(0, 1, 0), glm::vec3(0, 1, 0));
 
-    {
-        Mesh* mesh = new Mesh("box");
-        mesh->LoadMesh(PATH_JOIN(window->props.selfDir, RESOURCE_PATH::MODELS, "primitives"), "box.obj");
-        meshes[mesh->GetMeshID()] = mesh;
-    }
+   
+    Mesh* mesh;
 
-    {
-        Mesh* mesh = new Mesh("sphere");
-        mesh->LoadMesh(PATH_JOIN(window->props.selfDir, RESOURCE_PATH::MODELS, "primitives"), "sphere.obj");
-        meshes[mesh->GetMeshID()] = mesh;
-    }
+    mesh = new Mesh("box");
+    mesh->LoadMesh(PATH_JOIN(window->props.selfDir, RESOURCE_PATH::MODELS, "primitives"), "box.obj");
+    meshes[mesh->GetMeshID()] = mesh;
+    
+    mesh = new Mesh("sphere");
+    mesh->LoadMesh(PATH_JOIN(window->props.selfDir, RESOURCE_PATH::MODELS, "primitives"), "sphere.obj");
+    meshes[mesh->GetMeshID()] = mesh;
+    
+    glm::vec3 default_corner = glm::vec3(0, 0, 0);
+    Mesh* con = forme::Con("con", default_corner, 2, glm::vec3(0.6, 0.2, 1), true);
+    AddMeshToList(con);
+
+    Mesh* prisma_triunghiulara = forme::prisma_triunghiulara_dreptunghica("prisma_triunghiulara",
+        default_corner, 2, glm::vec3(1, 0, 0), true);
+    AddMeshToList(prisma_triunghiulara);
+
 
     length = 6.0f;
     height = 3.0f;
@@ -76,40 +84,25 @@ void Tema2::Update(float deltaTimeSeconds)
     for (i = 0; i <= 5; i++) {
         for (Planeta &planeta : backend.planete[i]) {
             //planeta.unghi += 2 * (i % 2 - 0.5);
-
             modelMatrix = glm::mat4(1);
             modelMatrix = glm::rotate(modelMatrix, RADIANS(planeta.unghi), glm::vec3(0, 1, 0));
             modelMatrix = glm::translate(modelMatrix, glm::vec3(planeta.raza, 0, 0));            
             modelMatrix = glm::scale(modelMatrix, glm::vec3(planeta.dim));
-            glUniform3f(shaders["Color"]->GetUniformLocation("color"), planeta.R, planeta.G, planeta.B);
-
-            RenderMesh(meshes["sphere"], shaders["Color"], modelMatrix);
+            RenderMesh(meshes["sphere"], shaders["Color"], glm::vec3(planeta.R, planeta.G, planeta.B), modelMatrix);
         }
 
     }
 
 
-   
-    modelMatrix = glm::mat4(1);
-    modelMatrix = glm::translate(modelMatrix, glm::vec3(0, 0, 20));
-    modelMatrix = glm::scale(modelMatrix, glm::vec3(3, 0.5, 1));
-    glUniform3f(shaders["Color"]->GetUniformLocation("color"), 0.3, 0.4, 0.6);
-    RenderMesh(meshes["box"], shaders["Color"], modelMatrix);
-
-    modelMatrix = glm::mat4(1);
-    modelMatrix = glm::translate(modelMatrix, glm::vec3(0.7, 0.3, 20));
-    glUniform3f(shaders["Color"]->GetUniformLocation("color"), 0.2, 0.8, 1);
-    RenderMesh(meshes["sphere"], shaders["Color"], modelMatrix);
+    deseneaza_racheta(glm::vec3(0, 0, 20), glm::vec3(1, 0, 1), 1, 0, 0);
     
 
     // Render the camera target. This is useful for understanding where
     // the rotation point is, when moving in third-person camera mode.
     if (renderCameraTarget)
     {
-        modelMatrix = glm::mat4(1);
-        modelMatrix = glm::translate(modelMatrix, camera->GetTargetPosition());
-        modelMatrix = glm::scale(modelMatrix, glm::vec3(0.1f));
-        RenderMesh(meshes["sphere"], shaders["VertexNormal"], modelMatrix);
+        deseneaza_racheta(camera->GetTargetPosition() + camera->forward * glm::vec3(4) - camera->up * glm::vec3(2)
+            , camera->forward, 1, 0, 0);
     }
 }
 
@@ -120,19 +113,22 @@ void Tema2::FrameEnd()
 }
 
 
-void Tema2::RenderMesh(Mesh * mesh, Shader * shader, const glm::mat4 & modelMatrix)
+void Tema2::RenderMesh(Mesh * mesh, Shader * shader, glm::vec3 color, const glm::mat4 & modelMatrix)
 {
     if (!mesh || !shader || !shader->program)
         return;
 
     // Render an object using the specified shader and the specified position
     shader->Use();
+    glUniform3f(shader->GetUniformLocation("color"), color[0], color[1], color[2]);
     glUniformMatrix4fv(shader->loc_view_matrix, 1, GL_FALSE, glm::value_ptr(camera->GetViewMatrix()));
     glUniformMatrix4fv(shader->loc_projection_matrix, 1, GL_FALSE, glm::value_ptr(projectionMatrix));
     glUniformMatrix4fv(shader->loc_model_matrix, 1, GL_FALSE, glm::value_ptr(modelMatrix));
 
     mesh->Render();
 }
+
+
 
 
 /*
@@ -304,4 +300,67 @@ void Tema2::OnMouseScroll(int mouseX, int mouseY, int offsetX, int offsetY)
 
 void Tema2::OnWindowResize(int width, int height)
 {
+}
+
+
+void Tema2::deseneaza_racheta(glm::vec3 position, glm::vec3 orientation, float R, float G, float B) {
+
+    glm::mat4 modelMatrix;
+
+    // by default, racheta e orientata paralel cu axa Ox
+    // calculez unghiul dintre vectorul de orientare si axa Ox
+    float unghi = acos(orientation[0] / 
+        sqrt(orientation[0] * orientation[0] +
+        orientation[1] * orientation[1] +
+        orientation[2] * orientation[2]));
+
+
+    // desenez racheta
+    // corpul
+    modelMatrix = glm::mat4(1);
+    modelMatrix = glm::translate(modelMatrix, position);
+    modelMatrix = glm::rotate(modelMatrix, unghi, glm::vec3(0, 1, 0));
+    modelMatrix = glm::scale(modelMatrix, glm::vec3(3, 0.5, 1.2));
+    RenderMesh(meshes["box"], shaders["Color"], glm::vec3(0.3, 0.4, 0.6), modelMatrix);
+
+    // cockpit
+    modelMatrix = glm::mat4(1);
+    modelMatrix = glm::translate(modelMatrix, position);
+    modelMatrix = glm::rotate(modelMatrix, unghi, glm::vec3(0, 1, 0));
+    modelMatrix = glm::translate(modelMatrix, glm::vec3(0.7, 0.3, 0));
+    RenderMesh(meshes["sphere"], shaders["Color"], glm::vec3(0.2, 0.8, 1), modelMatrix);
+
+
+    // propulsoare
+    modelMatrix = glm::mat4(1);
+    modelMatrix = glm::translate(modelMatrix, position);
+    modelMatrix = glm::rotate(modelMatrix, unghi, glm::vec3(0, 1, 0));
+    modelMatrix = glm::translate(modelMatrix, glm::vec3(-2.2, 0.1, -0.3));
+    modelMatrix = glm::rotate(modelMatrix, RADIANS(90.0f), glm::vec3(0, 1, 0));
+    modelMatrix = glm::scale(modelMatrix, glm::vec3(0.15, 0.15, 0.4));
+    RenderMesh(meshes["con"], shaders["VertexColor"], glm::vec3(0, 0, 0), modelMatrix);
+    modelMatrix = glm::mat4(1);
+    modelMatrix = glm::translate(modelMatrix, position);
+    modelMatrix = glm::rotate(modelMatrix, unghi, glm::vec3(0, 1, 0));
+    modelMatrix = glm::translate(modelMatrix, glm::vec3(-2.2, 0.1, 0.3));
+    modelMatrix = glm::rotate(modelMatrix, RADIANS(90.0f), glm::vec3(0, 1, 0));
+    modelMatrix = glm::scale(modelMatrix, glm::vec3(0.15, 0.15, 0.4));
+    RenderMesh(meshes["con"], shaders["VertexColor"], glm::vec3(0, 0, 0), modelMatrix);
+
+    // aripi
+    modelMatrix = glm::mat4(1);
+    modelMatrix = glm::translate(modelMatrix, position);
+    modelMatrix = glm::rotate(modelMatrix, unghi, glm::vec3(0, 1, 0));
+    modelMatrix = glm::translate(modelMatrix, glm::vec3(-1.4, 0.1, 0));
+    modelMatrix = glm::rotate(modelMatrix, RADIANS(90.0f), glm::vec3(1, 0, 0));
+    modelMatrix = glm::scale(modelMatrix, glm::vec3(1, 1, 0.1));
+    RenderMesh(meshes["prisma_triunghiulara"], shaders["VertexColor"], glm::vec3(0, 0, 0), modelMatrix);
+    modelMatrix = glm::mat4(1);
+    modelMatrix = glm::translate(modelMatrix, position);
+    modelMatrix = glm::rotate(modelMatrix, unghi, glm::vec3(0, 1, 0));
+    modelMatrix = glm::translate(modelMatrix, glm::vec3(-1.4, 0, 0));
+    modelMatrix = glm::rotate(modelMatrix, RADIANS(-90.0f), glm::vec3(1, 0, 0));
+    modelMatrix = glm::scale(modelMatrix, glm::vec3(1, 1, 0.1));
+    RenderMesh(meshes["prisma_triunghiulara"], shaders["VertexColor"], glm::vec3(0, 0, 0), modelMatrix);
+
 }
