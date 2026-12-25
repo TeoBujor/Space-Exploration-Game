@@ -139,17 +139,15 @@ void Tema2::RenderMesh(Mesh * mesh, Shader * shader, glm::vec3 color, const glm:
 
 void Tema2::OnInputUpdate(float deltaTime, int mods)
 {
-    // move the camera only if MOUSE_RIGHT button is pressed
-    //if (window->MouseHold(GLFW_MOUSE_BUTTON_RIGHT))
-    //{
+    
         float cameraSpeed = 3.0f;
 
         if (window->KeyHold(GLFW_KEY_W)) {
             // TODO(student): Translate the camera forward
-            camera->MoveForward(deltaTime * 5);
+            camera->MoveForward(deltaTime * 30);
         }
 
-        if (window->KeyHold(GLFW_KEY_A)) {
+        if (window->KeyHold(GLFW_KEY_Q)) {
             // TODO(student): Translate the camera to the left
             camera->TranslateRight(deltaTime * -5);
         }
@@ -159,21 +157,63 @@ void Tema2::OnInputUpdate(float deltaTime, int mods)
             camera->MoveForward(deltaTime * (- 5));
         }
 
-        if (window->KeyHold(GLFW_KEY_D)) {
+        if (window->KeyHold(GLFW_KEY_E)) {
             // TODO(student): Translate the camera to the right
             camera->TranslateRight(deltaTime * 5);
         }
 
-        if (window->KeyHold(GLFW_KEY_Q)) {
+        if (window->KeyHold(GLFW_KEY_LEFT_SHIFT)) {
             // TODO(student): Translate the camera downward
-            camera->TranslateUpward(deltaTime * -5);
+            camera->TranslateUpward(deltaTime * -30);
         }
 
-        if (window->KeyHold(GLFW_KEY_E)) {
+        if (window->KeyHold(GLFW_KEY_Z)) {
             // TODO(student): Translate the camera upward
-            camera->TranslateUpward(deltaTime * 5);
+            camera->TranslateUpward(deltaTime * 30);
         }
-    //}
+
+
+        //if (window->KeyHold(GLFW_KEY_A)) {
+        //    // TODO(student): Rotate the camera in first-person mode around
+        //    // OX and OY using `deltaX` and `deltaY`. Use the sensitivity
+        //    // variables for setting up the rotation speed.
+        //    //camera->RotateFirstPerson_OX(deltaY * sensivityOX * -10);
+        //    camera->RotateFirstPerson_OY(deltaTime * -10);
+        //}
+        //if (window->KeyHold(GLFW_KEY_D)) {
+        //    // TODO(student): Rotate the camera in first-person mode around
+        //    // OX and OY using `deltaX` and `deltaY`. Use the sensitivity
+        //    // variables for setting up the rotation speed.
+        //    //camera->RotateFirstPerson_OX(deltaY * sensivityOX * -10);
+        //    camera->RotateFirstPerson_OY(deltaTime * 10);
+        //}
+
+
+        if (window->KeyHold(GLFW_KEY_A)) {
+            // TODO(student): Rotate the camera in first-person mode around
+            // OX and OY using `deltaX` and `deltaY`. Use the sensitivity
+            // variables for setting up the rotation speed.
+            //camera->RotateFirstPerson_OX(deltaY * sensivityOX * -10);
+            camera->RotateThirdPerson_OY(deltaTime * 10);
+        }
+        if (window->KeyHold(GLFW_KEY_D)) {
+            // TODO(student): Rotate the camera in first-person mode around
+            // OX and OY using `deltaX` and `deltaY`. Use the sensitivity
+            // variables for setting up the rotation speed.
+            //camera->RotateFirstPerson_OX(deltaY * sensivityOX * -10);
+            camera->RotateThirdPerson_OY(deltaTime * -10);
+        }
+
+        //if (window->GetSpecialKeyState() & GLFW_MOD_CONTROL) {
+        //    renderCameraTarget = true;
+        //    // TODO(student): Rotate the camera in third-person mode around
+        //    // OX and OY using `deltaX` and `deltaY`. Use the sensitivity
+        //    // variables for setting up the rotation speed.
+        //    camera->RotateThirdPerson_OX(deltaY * sensivityOX * -10);
+        //    camera->RotateThirdPerson_OY(deltaX * sensivityOY * -10);
+
+        //}
+
 
 
 
@@ -309,11 +349,14 @@ void Tema2::deseneaza_racheta(glm::vec3 position, glm::vec3 orientation, float R
 
     // by default, racheta e orientata paralel cu axa Ox
     // calculez unghiul dintre vectorul de orientare si axa Ox
-    float unghi = acos(orientation[0] / 
+    float unghi = acos(orientation[0] /
         sqrt(orientation[0] * orientation[0] +
-        orientation[1] * orientation[1] +
-        orientation[2] * orientation[2]));
-
+            orientation[1] * orientation[1] +
+            orientation[2] * orientation[2]));
+    // pur si simplu am vazut ca daca ma puneam astfel incat componenta pe Oz e pozitiva
+    // racheta era invers fata de cum trebuia sa fie, asa ca am intors-o invers
+    if (orientation[2] > 0)
+        unghi *= -1;
 
     // desenez racheta
     // corpul
