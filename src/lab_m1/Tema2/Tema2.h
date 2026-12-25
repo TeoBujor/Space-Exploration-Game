@@ -1,23 +1,26 @@
 #pragma once
 
+// fisier Tema2
 #include "components/simple_scene.h"
+#include "lab_m1/lab5/lab_camera.h"
 #include "Backend.h"
-
 
 namespace m1
 {
-    class Tema1 : public gfxc::SimpleScene
+    class Tema2 : public gfxc::SimpleScene
     {
-    public:
-        Tema1();
-        ~Tema1();
+     public:
+        Tema2();
+        ~Tema2();
 
         void Init() override;
 
-    private:
+     private:
         void FrameStart() override;
         void Update(float deltaTimeSeconds) override;
         void FrameEnd() override;
+
+        void RenderMesh(Mesh *mesh, Shader *shader, const glm::mat4 &modelMatrix) override;
 
         void OnInputUpdate(float deltaTime, int mods) override;
         void OnKeyPress(int key, int mods) override;
@@ -28,26 +31,14 @@ namespace m1
         void OnMouseScroll(int mouseX, int mouseY, int offsetX, int offsetY) override;
         void OnWindowResize(int width, int height) override;
 
-    protected:
-        glm::mat3 modelMatrix;
+     protected:
+        implemented::Camera *camera;
+        glm::mat4 projectionMatrix;
+        bool renderCameraTarget;
 
-        void Tema1::print_card_and_units(glm::mat3 modelMatrix, Carte carte);
-
-        int mijlocX, mijlocY;
-        int x_min_player, x_max_player;
-        int y_min_player, y_max_player;
-        
-        int x_player_hand, y_player_hand,  y_computer_hand;
-        int x_first_card_player, x_first_card_computer;
-
+        // TODO(student): If you need any other class variables, define them here.
+        float fov;
+        float height, length;
         Backend backend;
-        int selected, selected_table;
-        int selectedX, selectedY;
-
-        float logic_mouse_x, logic_mouse_y;
-        
-        int frame = 0;
-        
-
     };
 }   // namespace m1

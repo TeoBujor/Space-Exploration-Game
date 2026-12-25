@@ -56,11 +56,16 @@ void Lab8::Init()
     // Light & material properties
     {
         lightPosition = glm::vec3(0, 1, 1);
+        lightPosition_2 = glm::vec3(0.5, 1, 1);
+
+
         lightDirection = glm::vec3(0, -1, 0);
         materialShininess = 30;
         materialKd = 0.5;
         materialKs = 0.5;
     }
+
+    spotlight_activat = false;
 }
 
 
@@ -120,6 +125,13 @@ void Lab8::Update(float deltaTimeSeconds)
         modelMatrix = glm::scale(modelMatrix, glm::vec3(0.1f));
         RenderMesh(meshes["sphere"], shaders["Simple"], modelMatrix);
     }
+
+    {
+        glm::mat4 modelMatrix = glm::mat4(1);
+        modelMatrix = glm::translate(modelMatrix, lightPosition_2);
+        modelMatrix = glm::scale(modelMatrix, glm::vec3(0.1f));
+        RenderMesh(meshes["sphere"], shaders["Simple"], modelMatrix);
+    }
 }
 
 
@@ -163,6 +175,15 @@ void Lab8::RenderSimpleMesh(Mesh *mesh, Shader *shader, const glm::mat4 & modelM
     glUniform3f(object_color, color.r, color.g, color.b);
 
     // TODO(student): Set any other shader uniforms that you need
+    glUniform1i(glGetUniformLocation(shader->program, "spotlight_activat"), spotlight_activat);
+
+    int light_position_2 = glGetUniformLocation(shader->program, "light_position_2");
+    glUniform3f(light_position_2, lightPosition_2.x, lightPosition_2.y, lightPosition_2.z);
+
+
+
+
+
 
     // Bind model matrix
     GLint loc_model_matrix = glGetUniformLocation(shader->program, "Model");
@@ -220,6 +241,11 @@ void Lab8::OnKeyPress(int key, int mods)
     // Add key press event
 
     // TODO(student): Set keys that you might need
+    if (key == GLFW_KEY_F)
+        if (spotlight_activat)
+            spotlight_activat = false;
+        else
+            spotlight_activat = true;
 
 }
 

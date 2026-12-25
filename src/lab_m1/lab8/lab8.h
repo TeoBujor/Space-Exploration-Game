@@ -37,6 +37,8 @@ namespace m1
         float materialKs;
 
         // TODO(student): If you need any other class variables, define them here.
+        bool spotlight_activat;
+        glm::vec3 lightPosition_2;
 
     };
 }   // namespace m1
