@@ -10,6 +10,6 @@ public:
 
 	Backend();
 	~Backend();
-	std::vector<Planeta> planete[6];
+	std::vector<Planeta> planete;
 
 };

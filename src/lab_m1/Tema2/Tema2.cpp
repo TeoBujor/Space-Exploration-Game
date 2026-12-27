@@ -79,19 +79,29 @@ void Tema2::FrameStart()
 
 void Tema2::Update(float deltaTimeSeconds)
 {
-    glm::mat4 modelMatrix;
+    glm::mat4 modelMatrix, modelMatrixSateliti, modelMatrixAux;
     int i;
-    for (i = 0; i <= 5; i++) {
-        for (Planeta &planeta : backend.planete[i]) {
-            //planeta.unghi += 2 * (i % 2 - 0.5);
-            modelMatrix = glm::mat4(1);
-            modelMatrix = glm::rotate(modelMatrix, RADIANS(planeta.unghi), glm::vec3(0, 1, 0));
-            modelMatrix = glm::translate(modelMatrix, glm::vec3(planeta.raza, 0, 0));            
-            modelMatrix = glm::scale(modelMatrix, glm::vec3(planeta.dim));
-            RenderMesh(meshes["sphere"], shaders["Color"], glm::vec3(planeta.R, planeta.G, planeta.B), modelMatrix);
-        }
 
+
+    for (Planeta &planeta : backend.planete) {
+        planeta.unghi += planeta.viteza * deltaTimeSeconds;
+        modelMatrix = glm::mat4(1);
+        modelMatrix = glm::rotate(modelMatrix, RADIANS(planeta.unghi), glm::vec3(0, 1, 0));
+        modelMatrix = glm::translate(modelMatrix, glm::vec3(planeta.raza, 0, 0));
+        modelMatrixAux = modelMatrix;
+        modelMatrix = glm::scale(modelMatrix, glm::vec3(planeta.dim));
+        RenderMesh(meshes["sphere"], shaders["Color"], glm::vec3(planeta.R, planeta.G, planeta.B), modelMatrix);
+        for (Planeta& satelit : planeta.sateliti) {
+            satelit.unghi += satelit.viteza * deltaTimeSeconds;
+            modelMatrixSateliti = modelMatrixAux;
+            modelMatrixSateliti = glm::rotate(modelMatrixSateliti, RADIANS(satelit.unghi), glm::vec3(0, 1, 0));
+            modelMatrixSateliti = glm::translate(modelMatrixSateliti, glm::vec3(satelit.raza, 0, 0));
+            modelMatrixSateliti = glm::scale(modelMatrixSateliti, glm::vec3(satelit.dim));
+            RenderMesh(meshes["sphere"], shaders["Color"], glm::vec3(satelit.R, satelit.G, satelit.B), modelMatrixSateliti);
+        }
+        
     }
+
 
 
     deseneaza_racheta(glm::vec3(0, 0, 20), glm::vec3(1, 0, 1), 1, 0, 0);
