@@ -1,4 +1,5 @@
 #include "Planeta.h"
+#include <iostream>
 
 Planeta::Planeta(int tip, int inel, float dim_parinte) {
 	x = 0;
@@ -97,12 +98,50 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		break;
 	}
 	// asteroid
-	//case 7:
-	//{
-	//	attack = 1;
-	//	life = 3;
-	//	break;
-	//}
+	case 7:
+	{
+		// std::cout << rand() << "\n" << RAND_MAX << "\n";
+		// RAND_MAX este 32767
+		// vreau sa fac toti asteroizi de culori mai spre rosu asa
+		R = 0.6;
+		G = rand() / (float)RAND_MAX / 2;
+		B = rand() / (float)RAND_MAX / 2;
+		// obtin un numar random intre -0.5 si 0.5, apoi il inmultesc cu 100
+		// ca sa obtin un numar intre -50 si 50
+		x = (rand() / (float)RAND_MAX - 0.5) * 100;
+		y = (rand() / (float)RAND_MAX - 0.5) * 100;
+		z = (rand() / (float)RAND_MAX - 0.5) * 100;
+		
+		this->dim = rand() / (float)RAND_MAX * 10;
+		vector_viteza = glm::vec3(2 + rand() / (float)RAND_MAX * 10, 2 + rand() / (float)RAND_MAX * 10, 
+										   2 + rand() / (float)RAND_MAX * 10);
+		
+		attack = 1;
+		life = 3;
+		break;
+	}
+
+	// nava autonoma
+	case 8:
+	{
+		// RAND_MAX este 32767
+		// vreau sa fac toti asteroizi de culori mai spre rosu asa
+		R = rand() / (float)RAND_MAX;
+		G = rand() / (float)RAND_MAX;
+		B = rand() / (float)RAND_MAX;
+		// obtin un numar random intre -0.5 si 0.5, apoi il inmultesc cu 100
+		// ca sa obtin un numar intre -50 si 50
+		x = (rand() / (float)RAND_MAX - 0.5) * 100;
+		y = (rand() / (float)RAND_MAX - 0.5) * 100;
+		z = (rand() / (float)RAND_MAX - 0.5) * 100;
+
+		vector_viteza = glm::vec3(5 + rand() / (float)RAND_MAX * 10, 0, 5 + rand() / (float)RAND_MAX * 10);
+
+		attack = 1;
+		life = 3;
+		break;
+	}
+
 	}
 
 	for (i = 0; i < nr_sateliti; i++) {

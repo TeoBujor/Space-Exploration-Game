@@ -102,6 +102,46 @@ void Tema2::Update(float deltaTimeSeconds)
         
     }
 
+    for (Planeta& asteroid : backend.asteroizi) {
+        asteroid.x += asteroid.vector_viteza[0] * deltaTimeSeconds;
+        asteroid.y += asteroid.vector_viteza[1] * deltaTimeSeconds;
+        asteroid.z += asteroid.vector_viteza[2] * deltaTimeSeconds;
+
+        // verific daca s-au atins marginile hartii
+        if (asteroid.x >= 100 || asteroid.x <= -100)
+            asteroid.vector_viteza[0] *= -1;
+        if (asteroid.y >= 100 || asteroid.y <= -100)
+            asteroid.vector_viteza[1] *= -1;
+        if (asteroid.z >= 100 || asteroid.z <= -100)
+            asteroid.vector_viteza[2] *= -1;
+
+        modelMatrix = glm::mat4(1);
+        //modelMatrix = glm::rotate(modelMatrix, RADIANS(planeta.unghi), glm::vec3(0, 1, 0));
+        modelMatrix = glm::translate(modelMatrix, glm::vec3(asteroid.x, asteroid.y, asteroid.z));
+        modelMatrix = glm::scale(modelMatrix, glm::vec3(asteroid.dim));
+        RenderMesh(meshes["sphere"], shaders["Color"], glm::vec3(asteroid.R, asteroid.G, asteroid.B), modelMatrix);
+
+    }
+
+
+    for (Planeta& nava_autonoma : backend.nave_autonome) {
+        nava_autonoma.x += nava_autonoma.vector_viteza[0] * deltaTimeSeconds;
+        //nava_autonoma.y += nava_autonoma.vector_viteza[1] * deltaTimeSeconds;
+        nava_autonoma.z += nava_autonoma.vector_viteza[2] * deltaTimeSeconds;
+
+        // verific daca s-au atins marginile hartii
+        if (nava_autonoma.x >= 100 || nava_autonoma.x <= -100)
+            nava_autonoma.vector_viteza[0] *= -1;
+        //if (nava_autonoma.y >= 100 || nava_autonoma.y <= -100)
+        //    nava_autonoma.vector_viteza[1] *= -1;
+        if (nava_autonoma.z >= 100 || nava_autonoma.z <= -100)
+            nava_autonoma.vector_viteza[2] *= -1;
+
+        deseneaza_racheta(glm::vec3(nava_autonoma.x, nava_autonoma.y, nava_autonoma.z), 
+            nava_autonoma.vector_viteza, nava_autonoma.R, nava_autonoma.G, nava_autonoma.B);
+
+    }
+
 
 
     deseneaza_racheta(glm::vec3(0, 0, 20), glm::vec3(1, 0, 1), 1, 0, 0);

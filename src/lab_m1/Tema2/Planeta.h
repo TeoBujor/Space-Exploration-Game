@@ -1,6 +1,7 @@
 #pragma once
 
 #include <vector>
+#include <glm/ext/vector_float3.hpp>
 
 class Planeta {
 public:
@@ -10,6 +11,7 @@ public:
 	~Planeta();
 
 	std::vector<Planeta> sateliti;
+	glm::vec3 vector_viteza;
 	int tip, inel;
 	float raza, unghi, viteza, dim;
 	int attack, life;
