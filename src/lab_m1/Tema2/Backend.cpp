@@ -1,5 +1,8 @@
 #include "Backend.h"
 #include <iostream>
+//#include <vector>
+#include "utils/math_utils.h"
+
 
 Backend::Backend() {
 	int i;
@@ -41,4 +44,120 @@ Backend::Backend() {
 Backend::~Backend() {
 }
 
+// cred ca va trebui sa dau camera ca parametru aici ca sa-i pot modifica pozitia
+void Backend::rezolva_coliziuni(glm::vec3 pozitia_rachetei, glm::vec3 &pozitia_camerei)
+{
+	
+	glm::vec3 dif_camera_racheta = pozitia_camerei - pozitia_rachetei;
+	float dim_obiect1 = 2.45;
+
+	// testez coliziunuile rachetei playerului
+	for (Planeta &planeta : planete)
+	{
+		// testez coliziunea cu planetele
+		planeta.x = cos(RADIANS(planeta.unghi)) * planeta.raza;
+		planeta.z = - sin(RADIANS(planeta.unghi)) * planeta.raza;
+		float raza_sfera = planeta.dim * 0.5f;
+		rezolva_sfere_de_colziune(pozitia_rachetei, planeta, dim_obiect1, raza_sfera, 0);
+
+		// testez coliziunea cu satelitii
+		for (Planeta &satelit : planeta.sateliti) {
+			// testez coliziunea cu planetele
+			satelit.x = cos(RADIANS(satelit.unghi + planeta.unghi)) * satelit.raza + planeta.x;
+			satelit.z = - sin(RADIANS(satelit.unghi + planeta.unghi)) * satelit.raza + planeta.z;
+			rezolva_sfere_de_colziune(pozitia_rachetei, satelit, dim_obiect1, satelit.dim * 0.5f, 0);
+		}
+	}
+	// testez coliziunea cu asteroizii
+	for (Planeta &asteroid : asteroizi)
+	{
+		float raza_sfera = asteroid.dim * 0.5f;
+		rezolva_sfere_de_colziune(pozitia_rachetei, asteroid, dim_obiect1, raza_sfera, 0);
+	}
+	// testez coliziunea cu navele autonome
+	for (Planeta &nava_autonoma : nave_autonome)
+	{
+		float raza_sfera = nava_autonoma.dim * 0.5f;
+		rezolva_sfere_de_colziune(pozitia_rachetei, nava_autonoma, dim_obiect1, raza_sfera, 0);
+	}
+	pozitia_camerei = pozitia_rachetei + dif_camera_racheta;
+
+
+
+
+	// testez coliziunile asteroizilor
+	glm::vec3 pozitie_asteroid;
+	for (Planeta& asteroid : asteroizi) {
+		pozitie_asteroid = glm::vec3(asteroid.x, asteroid.y, asteroid.z);
+		for (Planeta& planeta : planete)
+		{
+			// testez coliziunea cu planetele
+			planeta.x = cos(RADIANS(planeta.unghi)) * planeta.raza;
+			planeta.z = -sin(RADIANS(planeta.unghi)) * planeta.raza;
+			float raza_sfera = planeta.dim * 0.5f;
+			rezolva_sfere_de_colziune(pozitie_asteroid, planeta, asteroid.dim * 0.5f, raza_sfera, 1);
+
+			// testez coliziunea cu satelitii
+			for (Planeta& satelit : planeta.sateliti) {
+				// testez coliziunea cu planetele
+				satelit.x = cos(RADIANS(satelit.unghi + planeta.unghi)) * satelit.raza + planeta.x;
+				satelit.z = -sin(RADIANS(satelit.unghi + planeta.unghi)) * satelit.raza + planeta.z;
+				rezolva_sfere_de_colziune(pozitie_asteroid, satelit, asteroid.dim * 0.5f, satelit.dim * 0.5f, 1);
+			}
+		}
+		// testez coliziunea cu asteroizii
+		for (Planeta& asteroid2 : asteroizi)
+		{
+			if (&asteroid2 == &asteroid)
+				continue;
+			float raza_sfera = asteroid.dim * 0.5f;
+			rezolva_sfere_de_colziune(pozitie_asteroid, asteroid2, asteroid.dim * 0.5f, raza_sfera, 1);
+		}
+		// testez coliziunea cu navele autonome
+		for (Planeta& nava_autonoma : nave_autonome)
+		{
+			float raza_sfera = nava_autonoma.dim * 0.5f;
+			rezolva_sfere_de_colziune(pozitie_asteroid, nava_autonoma, asteroid.dim * 0.5f, raza_sfera, 1);
+		}
+		asteroid.x = pozitie_asteroid.x;
+		asteroid.y = pozitie_asteroid.y;
+		asteroid.z = pozitie_asteroid.z;
+	}
+
+
+
+}
+
+// daca obiectul 1 se afla prea aproape de obiectul 2, atunci este mutat
+// daca obiectul 1 este un glont, atunci glontul trebuie sa dispara, iar obiectul 2 trebuie marcat ca distrus
+void Backend::rezolva_sfere_de_colziune(glm::vec3& pozitie_obiect_1, Planeta& obiect2, float raza_1, float raza_2, int tip_obiect_1) {
+
+	float distanta_pana_la_obiect2_pow2 = 
+		(pozitie_obiect_1[0] - obiect2.x) * (pozitie_obiect_1[0] - obiect2.x) +
+		(pozitie_obiect_1[1] - obiect2.y) * (pozitie_obiect_1[1] - obiect2.y) +
+		(pozitie_obiect_1[2] - obiect2.z) * (pozitie_obiect_1[2] - obiect2.z);
+	if (distanta_pana_la_obiect2_pow2 < (raza_1 + raza_2) * (raza_1 + raza_2)) 
+	{
+		pozitie_obiect_1 += (pozitie_obiect_1 - glm::vec3(obiect2.x, obiect2.y, obiect2.z)) /
+							sqrt(distanta_pana_la_obiect2_pow2) * (raza_1 + raza_2 - sqrt(distanta_pana_la_obiect2_pow2));
+		if (!obiect2.in_contact && tip_obiect_1 == 0) {
+			// damage nava
+			std::cout << "damage nava\n";
+			obiect2.in_contact = true;
+		}
+		return;
+	}
+
+	if (tip_obiect_1 == 0)
+		obiect2.in_contact = false;
+	
+
+}
+
+
+
+
+void Backend::curata_obiectele_distruse(glm::vec3 pozitia_rachetei) {
+
+}
 

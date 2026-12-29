@@ -10,6 +10,7 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 	this->inel = inel;
 	this->raza = 3 + inel * 10;
 	int nr_sateliti = 0, i;
+	distrus = false;
 
 	// un switch cu initializari pentru fiecare tip
 	switch (tip) {
@@ -22,6 +23,7 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		this->raza = 0;
 		this->dim = 12;
 		this->viteza = 40;
+		this->raza = 0;
 		attack = 0;
 		break;
 	}
@@ -92,9 +94,9 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		B = 0.6;
 		attack = 1;
 		// distanta pana la centrul planetei mama
-		this->raza = dim_parinte;
-		this->dim = 0.5;
-		this->viteza = 200;
+		this->raza = dim_parinte + 2;
+		this->dim = dim_parinte / 3.0;
+		this->viteza = 200 - (10 * dim_parinte);
 		break;
 	}
 	// asteroid
@@ -137,6 +139,7 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 
 		vector_viteza = glm::vec3(5 + rand() / (float)RAND_MAX * 10, 0, 5 + rand() / (float)RAND_MAX * 10);
 
+		dim = 2.45;
 		attack = 1;
 		life = 3;
 		break;
@@ -149,6 +152,22 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 	}
 
 }
+
+// pe asta o folosesc doar la proiectil
+Planeta::Planeta(glm::vec3 pozitie, glm::vec3 directie) {
+		x = pozitie[0];
+		y = pozitie[1];
+		z = pozitie[2];
+		vector_viteza = directie * glm::vec3(100);
+		R = 0;
+		G = 1;
+		B = 1;
+		attack = 1;
+		timp_ramas = 10.0;
+		this->dim = 0.5;
+		distrus = false;
+}
+
 
 Planeta::Planeta() {
 }

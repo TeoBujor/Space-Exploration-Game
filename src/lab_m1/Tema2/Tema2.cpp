@@ -79,10 +79,14 @@ void Tema2::FrameStart()
 
 void Tema2::Update(float deltaTimeSeconds)
 {
+    glm::vec3 pozitia_rachetei = camera->GetTargetPosition() + camera->forward * glm::vec3(4) - camera->up * glm::vec3(2);
+    //camera->position()
+    backend.rezolva_coliziuni(pozitia_rachetei, camera->position);
+    backend.curata_obiectele_distruse(pozitia_rachetei);
+
+
     glm::mat4 modelMatrix, modelMatrixSateliti, modelMatrixAux;
     int i;
-
-
     for (Planeta &planeta : backend.planete) {
         planeta.unghi += planeta.viteza * deltaTimeSeconds;
         modelMatrix = glm::mat4(1);
@@ -108,11 +112,14 @@ void Tema2::Update(float deltaTimeSeconds)
         asteroid.z += asteroid.vector_viteza[2] * deltaTimeSeconds;
 
         // verific daca s-au atins marginile hartii
-        if (asteroid.x >= 100 || asteroid.x <= -100)
+        if ((asteroid.x >= 100 && asteroid.vector_viteza[0] > 0) ||
+            (asteroid.x <= -100 && asteroid.vector_viteza[0] < 0))
             asteroid.vector_viteza[0] *= -1;
-        if (asteroid.y >= 100 || asteroid.y <= -100)
+        if ((asteroid.y >= 10 && asteroid.vector_viteza[1] > 0) ||
+            (asteroid.y <= -10 && asteroid.vector_viteza[1] < 0))
             asteroid.vector_viteza[1] *= -1;
-        if (asteroid.z >= 100 || asteroid.z <= -100)
+        if ((asteroid.z >= 100 && asteroid.vector_viteza[2] > 0) ||
+            (asteroid.z <= -100 && asteroid.vector_viteza[2] < 0))
             asteroid.vector_viteza[2] *= -1;
 
         modelMatrix = glm::mat4(1);
@@ -130,15 +137,32 @@ void Tema2::Update(float deltaTimeSeconds)
         nava_autonoma.z += nava_autonoma.vector_viteza[2] * deltaTimeSeconds;
 
         // verific daca s-au atins marginile hartii
-        if (nava_autonoma.x >= 100 || nava_autonoma.x <= -100)
+        if ((nava_autonoma.x >= 100 && nava_autonoma.vector_viteza[0] > 0) ||
+            (nava_autonoma.x <= -100 && nava_autonoma.vector_viteza[0] < 0))
             nava_autonoma.vector_viteza[0] *= -1;
-        //if (nava_autonoma.y >= 100 || nava_autonoma.y <= -100)
+        //if ((nava_autonoma.y >= 100 && nava_autonoma.vector_viteza[1] > 0) ||
+        //    (nava_autonoma.y <= -100 && nava_autonoma.vector_viteza[1] < 0))
         //    nava_autonoma.vector_viteza[1] *= -1;
-        if (nava_autonoma.z >= 100 || nava_autonoma.z <= -100)
+        if ((nava_autonoma.z >= 100 && nava_autonoma.vector_viteza[2] > 0) ||
+            (nava_autonoma.z <= -100 && nava_autonoma.vector_viteza[2] < 0))
             nava_autonoma.vector_viteza[2] *= -1;
 
         deseneaza_racheta(glm::vec3(nava_autonoma.x, nava_autonoma.y, nava_autonoma.z), 
             nava_autonoma.vector_viteza, nava_autonoma.R, nava_autonoma.G, nava_autonoma.B);
+
+    }
+
+
+    for (Planeta& proiectil : backend.proiectile) {
+        proiectil.x += proiectil.vector_viteza[0] * deltaTimeSeconds;
+        proiectil.y += proiectil.vector_viteza[1] * deltaTimeSeconds;
+        proiectil.z += proiectil.vector_viteza[2] * deltaTimeSeconds;
+        proiectil.timp_ramas -= deltaTimeSeconds;
+        modelMatrix = glm::mat4(1);
+        //modelMatrix = glm::rotate(modelMatrix, RADIANS(planeta.unghi), glm::vec3(0, 1, 0));
+        modelMatrix = glm::translate(modelMatrix, glm::vec3(proiectil.x, proiectil.y, proiectil.z));
+        modelMatrix = glm::scale(modelMatrix, glm::vec3(proiectil.dim));
+        RenderMesh(meshes["sphere"], shaders["Color"], glm::vec3(proiectil.R, proiectil.G, proiectil.B), modelMatrix);
 
     }
 
@@ -149,11 +173,12 @@ void Tema2::Update(float deltaTimeSeconds)
 
     // Render the camera target. This is useful for understanding where
     // the rotation point is, when moving in third-person camera mode.
-    if (renderCameraTarget)
-    {
-        deseneaza_racheta(camera->GetTargetPosition() + camera->forward * glm::vec3(4) - camera->up * glm::vec3(2)
-            , camera->forward, 1, 0, 0);
-    }
+    //if (renderCameraTarget)
+    //{
+        deseneaza_racheta(pozitia_rachetei, camera->forward, 1, 0, 0);
+    //}
+
+
 }
 
 
@@ -244,14 +269,14 @@ void Tema2::OnInputUpdate(float deltaTime, int mods)
             // OX and OY using `deltaX` and `deltaY`. Use the sensitivity
             // variables for setting up the rotation speed.
             //camera->RotateFirstPerson_OX(deltaY * sensivityOX * -10);
-            camera->RotateThirdPerson_OY(deltaTime * 10);
+            camera->RotateThirdPerson_OY(deltaTime * 5);
         }
         if (window->KeyHold(GLFW_KEY_D)) {
             // TODO(student): Rotate the camera in first-person mode around
             // OX and OY using `deltaX` and `deltaY`. Use the sensitivity
             // variables for setting up the rotation speed.
             //camera->RotateFirstPerson_OX(deltaY * sensivityOX * -10);
-            camera->RotateThirdPerson_OY(deltaTime * -10);
+            camera->RotateThirdPerson_OY(deltaTime * -5);
         }
 
         //if (window->GetSpecialKeyState() & GLFW_MOD_CONTROL) {
@@ -374,6 +399,12 @@ void Tema2::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY)
 void Tema2::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods)
 {
     // Add mouse button press event
+    //if (button == GLFW_MOUSE_BUTTON_LEFT) {
+        Planeta proiectil = *new Planeta(camera->GetTargetPosition() + camera->forward * glm::vec3(4) - camera->up * glm::vec3(2),
+            camera->forward);
+        backend.proiectile.push_back(proiectil);
+    //}
+
 }
 
 
