@@ -37,7 +37,7 @@ namespace m1
         bool renderCameraTarget;
 
         // TODO(student): If you need any other class variables, define them here.
-        void deseneaza_racheta(glm::vec3 position, glm::vec3 orientation, float R, float G, float B);
+        void deseneaza_racheta(glm::vec3 position, glm::vec3 orientation, float dim, float R, float G, float B);
 
         float fov;
         float height, length;

@@ -24,7 +24,7 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		this->dim = 12;
 		this->viteza = 40;
 		this->raza = 0;
-		attack = 0;
+		attack = 20;
 		break;
 	}
 	// planeta 1
@@ -35,7 +35,7 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		B = 0.4;
 		this->dim = 1;
 		this->viteza = 40;
-		attack = 1;
+		attack = 15;
 		nr_sateliti = 1;
 		break;
 	}
@@ -47,7 +47,7 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		B = 0.6;
 		this->dim = 2;
 		this->viteza = 30;
-		attack = 1;
+		attack = 15;
 		nr_sateliti = 1;
 		break;
 	}
@@ -57,7 +57,7 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		R = 0.2;
 		G = 0.6;
 		B = 0.2;
-		attack = 1;
+		attack = 15;
 		this->dim = 4;
 		this->viteza = 20;
 		nr_sateliti = 1;
@@ -69,6 +69,7 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		R = 1;
 		G = 0.6;
 		B = 0;
+		attack = 15;
 		this->dim = 5;
 		this->viteza = 15;
 		nr_sateliti = 1;
@@ -80,7 +81,7 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		R = 0.8;
 		G = 0.2;
 		B = 0.6;
-		attack = 1;
+		attack = 15;
 		this->dim = 2.5;
 		this->viteza = 70;
 		nr_sateliti = 1;
@@ -92,7 +93,7 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		R = 0.2;
 		G = 0.2;
 		B = 0.6;
-		attack = 1;
+		attack = 15;
 		// distanta pana la centrul planetei mama
 		this->raza = dim_parinte + 2;
 		this->dim = dim_parinte / 3.0;
@@ -118,8 +119,8 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		vector_viteza = glm::vec3(2 + rand() / (float)RAND_MAX * 10, 2 + rand() / (float)RAND_MAX * 10, 
 										   2 + rand() / (float)RAND_MAX * 10);
 		
-		attack = 1;
-		life = 3;
+		attack = 10;
+		//life = 3;
 		break;
 	}
 
@@ -140,8 +141,8 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		vector_viteza = glm::vec3(5 + rand() / (float)RAND_MAX * 10, 0, 5 + rand() / (float)RAND_MAX * 10);
 
 		dim = 2.45;
-		attack = 1;
-		life = 3;
+		attack = 5;
+		//life = 3;
 		break;
 	}
 

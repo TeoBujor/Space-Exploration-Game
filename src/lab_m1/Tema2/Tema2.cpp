@@ -79,7 +79,7 @@ void Tema2::FrameStart()
 
 void Tema2::Update(float deltaTimeSeconds)
 {
-    glm::vec3 pozitia_rachetei = camera->GetTargetPosition() + camera->forward * glm::vec3(4) - camera->up * glm::vec3(2);
+    glm::vec3 pozitia_rachetei = camera->position + camera->forward * glm::vec3(4) - camera->up * glm::vec3(2);
     //camera->position()
     backend.rezolva_coliziuni(pozitia_rachetei, camera->position);
     backend.curata_obiectele_distruse(pozitia_rachetei);
@@ -128,6 +128,10 @@ void Tema2::Update(float deltaTimeSeconds)
         modelMatrix = glm::scale(modelMatrix, glm::vec3(asteroid.dim));
         RenderMesh(meshes["sphere"], shaders["Color"], glm::vec3(asteroid.R, asteroid.G, asteroid.B), modelMatrix);
 
+        if (asteroid.distrus) {
+            asteroid.dim -= asteroid.dim / 20;
+            asteroid.timp_ramas -= deltaTimeSeconds;
+        }
     }
 
 
@@ -148,8 +152,12 @@ void Tema2::Update(float deltaTimeSeconds)
             nava_autonoma.vector_viteza[2] *= -1;
 
         deseneaza_racheta(glm::vec3(nava_autonoma.x, nava_autonoma.y, nava_autonoma.z), 
-            nava_autonoma.vector_viteza, nava_autonoma.R, nava_autonoma.G, nava_autonoma.B);
+            nava_autonoma.vector_viteza, nava_autonoma.dim, nava_autonoma.R, nava_autonoma.G, nava_autonoma.B);
 
+        if (nava_autonoma.distrus) {
+            nava_autonoma.dim -= nava_autonoma.dim / 20;
+            nava_autonoma.timp_ramas -= deltaTimeSeconds;
+        }
     }
 
 
@@ -167,16 +175,13 @@ void Tema2::Update(float deltaTimeSeconds)
     }
 
 
-
-    deseneaza_racheta(glm::vec3(0, 0, 20), glm::vec3(1, 0, 1), 1, 0, 0);
-    
-
     // Render the camera target. This is useful for understanding where
     // the rotation point is, when moving in third-person camera mode.
-    //if (renderCameraTarget)
-    //{
-        deseneaza_racheta(pozitia_rachetei, camera->forward, 1, 0, 0);
-    //}
+    ////if (renderCameraTarget)
+    ////{
+    if (backend.viata_jucator > 0)
+        deseneaza_racheta(pozitia_rachetei, camera->forward, 2.45, 1, 0, 0);
+    ////}
 
 
 }
@@ -248,20 +253,20 @@ void Tema2::OnInputUpdate(float deltaTime, int mods)
         }
 
 
-        //if (window->KeyHold(GLFW_KEY_A)) {
-        //    // TODO(student): Rotate the camera in first-person mode around
-        //    // OX and OY using `deltaX` and `deltaY`. Use the sensitivity
-        //    // variables for setting up the rotation speed.
-        //    //camera->RotateFirstPerson_OX(deltaY * sensivityOX * -10);
-        //    camera->RotateFirstPerson_OY(deltaTime * -10);
-        //}
-        //if (window->KeyHold(GLFW_KEY_D)) {
-        //    // TODO(student): Rotate the camera in first-person mode around
-        //    // OX and OY using `deltaX` and `deltaY`. Use the sensitivity
-        //    // variables for setting up the rotation speed.
-        //    //camera->RotateFirstPerson_OX(deltaY * sensivityOX * -10);
-        //    camera->RotateFirstPerson_OY(deltaTime * 10);
-        //}
+        if (window->KeyHold(GLFW_KEY_A) && backend.viata_jucator <= 0) {
+            // TODO(student): Rotate the camera in first-person mode around
+            // OX and OY using `deltaX` and `deltaY`. Use the sensitivity
+            // variables for setting up the rotation speed.
+            //camera->RotateFirstPerson_OX(deltaY * sensivityOX * -10);
+            camera->RotateFirstPerson_OY(deltaTime * 2);
+        }
+        if (window->KeyHold(GLFW_KEY_D) && backend.viata_jucator <= 0) {
+            // TODO(student): Rotate the camera in first-person mode around
+            // OX and OY using `deltaX` and `deltaY`. Use the sensitivity
+            // variables for setting up the rotation speed.
+            //camera->RotateFirstPerson_OX(deltaY * sensivityOX * -10);
+            camera->RotateFirstPerson_OY(deltaTime * -2);
+        }
 
 
         if (window->KeyHold(GLFW_KEY_A)) {
@@ -269,14 +274,14 @@ void Tema2::OnInputUpdate(float deltaTime, int mods)
             // OX and OY using `deltaX` and `deltaY`. Use the sensitivity
             // variables for setting up the rotation speed.
             //camera->RotateFirstPerson_OX(deltaY * sensivityOX * -10);
-            camera->RotateThirdPerson_OY(deltaTime * 5);
+            camera->RotateThirdPerson_OY(deltaTime * 2);
         }
         if (window->KeyHold(GLFW_KEY_D)) {
             // TODO(student): Rotate the camera in first-person mode around
             // OX and OY using `deltaX` and `deltaY`. Use the sensitivity
             // variables for setting up the rotation speed.
             //camera->RotateFirstPerson_OX(deltaY * sensivityOX * -10);
-            camera->RotateThirdPerson_OY(deltaTime * -5);
+            camera->RotateThirdPerson_OY(deltaTime * -2);
         }
 
         //if (window->GetSpecialKeyState() & GLFW_MOD_CONTROL) {
@@ -289,42 +294,6 @@ void Tema2::OnInputUpdate(float deltaTime, int mods)
 
         //}
 
-
-
-
-    // TODO(student): Change projection parameters. Declare any extra
-    // variables you might need in the class header. Inspect this file
-    // for any hardcoded projection arguments (can you find any?) and
-    // replace them with those extra variables.
-    if (window->KeyHold(GLFW_KEY_K)) {
-        // TODO(student): Translate the camera upward
-        fov += deltaTime * 2;
-        projectionMatrix = glm::perspective(fov, window->props.aspectRatio, 0.01f, 200.0f);
-
-    }
-    if (window->KeyHold(GLFW_KEY_I)) {
-        // TODO(student): Translate the camera upward
-        fov -= deltaTime * 2;
-        projectionMatrix = glm::perspective(fov, window->props.aspectRatio, 0.01f, 200.0f);
-    }
-
-
-
-    if (window->KeyHold(GLFW_KEY_J)) {
-        // TODO(student): Translate the camera upward
-        length += deltaTime * 3;
-        height = length / 2;
-        projectionMatrix = glm::ortho(-length, length, -height, height, 0.01f, 200.0f);
-
-    }
-    if (window->KeyHold(GLFW_KEY_L)) {
-        // TODO(student): Translate the camera upward
-        length -= deltaTime * 3;
-        height = length / 2;
-        projectionMatrix = glm::ortho(-length, length, -height, height, 0.01f, 200.0f);
-    }
-
-
 }
 
 
@@ -335,25 +304,6 @@ void Tema2::OnKeyPress(int key, int mods)
     {
         renderCameraTarget = !renderCameraTarget;
     }
-
-    //glm::mat4 Projection = 
-    // TODO(student): Switch projections
-    if (key == GLFW_KEY_O)
-    {
-        //renderCameraTarget = !renderCameraTarget;
-        projectionMatrix = glm::ortho(-length, length, -height, height, 0.01f, 200.0f);
-        // -10, 10, -4, 4
-
-    }
-    if (key == GLFW_KEY_P)
-    {
-        //renderCameraTarget = !renderCameraTarget;
-        projectionMatrix = glm::perspective(fov, window->props.aspectRatio, 0.01f, 200.0f);
-        //glm::mat4 Projection = glm::perspective(float fov, float aspect, float zNear, float zFar);
-
-    }
-
-
 
 }
 
@@ -400,7 +350,7 @@ void Tema2::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods)
 {
     // Add mouse button press event
     //if (button == GLFW_MOUSE_BUTTON_LEFT) {
-        Planeta proiectil = *new Planeta(camera->GetTargetPosition() + camera->forward * glm::vec3(4) - camera->up * glm::vec3(2),
+        Planeta proiectil = *new Planeta(camera->GetTargetPosition() + camera->forward * glm::vec3(4 + 2.5) - camera->up * glm::vec3(2),
             camera->forward);
         backend.proiectile.push_back(proiectil);
     //}
@@ -424,9 +374,9 @@ void Tema2::OnWindowResize(int width, int height)
 }
 
 
-void Tema2::deseneaza_racheta(glm::vec3 position, glm::vec3 orientation, float R, float G, float B) {
+void Tema2::deseneaza_racheta(glm::vec3 position, glm::vec3 orientation, float dim, float R, float G, float B) {
 
-    glm::mat4 modelMatrix;
+    glm::mat4 modelMatrix, modelMatrixUniv;
 
     // by default, racheta e orientata paralel cu axa Ox
     // calculez unghiul dintre vectorul de orientare si axa Ox
@@ -439,52 +389,50 @@ void Tema2::deseneaza_racheta(glm::vec3 position, glm::vec3 orientation, float R
     if (orientation[2] > 0)
         unghi *= -1;
 
+    modelMatrixUniv = glm::mat4(1);
+    modelMatrixUniv = glm::translate(modelMatrixUniv, position);
+    modelMatrixUniv = glm::rotate(modelMatrixUniv, unghi, glm::vec3(0, 1, 0)); 
+
     // desenez racheta
     // corpul
-    modelMatrix = glm::mat4(1);
-    modelMatrix = glm::translate(modelMatrix, position);
-    modelMatrix = glm::rotate(modelMatrix, unghi, glm::vec3(0, 1, 0));
+    modelMatrix = modelMatrixUniv;
     modelMatrix = glm::scale(modelMatrix, glm::vec3(3, 0.5, 1.2));
+    modelMatrix = glm::scale(modelMatrix, glm::vec3(dim / 2.45, dim / 2.45, dim / 2.45));
     RenderMesh(meshes["box"], shaders["Color"], glm::vec3(0.3, 0.4, 0.6), modelMatrix);
 
     // cockpit
-    modelMatrix = glm::mat4(1);
-    modelMatrix = glm::translate(modelMatrix, position);
-    modelMatrix = glm::rotate(modelMatrix, unghi, glm::vec3(0, 1, 0));
+    modelMatrix = modelMatrixUniv;
     modelMatrix = glm::translate(modelMatrix, glm::vec3(0.7, 0.3, 0));
+    modelMatrix = glm::scale(modelMatrix, glm::vec3(dim / 2.45, dim / 2.45, dim / 2.45));
     RenderMesh(meshes["sphere"], shaders["Color"], glm::vec3(0.2, 0.8, 1), modelMatrix);
 
 
     // propulsoare
-    modelMatrix = glm::mat4(1);
-    modelMatrix = glm::translate(modelMatrix, position);
-    modelMatrix = glm::rotate(modelMatrix, unghi, glm::vec3(0, 1, 0));
+    modelMatrix = modelMatrixUniv;
     modelMatrix = glm::translate(modelMatrix, glm::vec3(-2.2, 0.1, -0.3));
     modelMatrix = glm::rotate(modelMatrix, RADIANS(90.0f), glm::vec3(0, 1, 0));
     modelMatrix = glm::scale(modelMatrix, glm::vec3(0.15, 0.15, 0.4));
+    modelMatrix = glm::scale(modelMatrix, glm::vec3(dim / 2.45, dim / 2.45, dim / 2.45));
     RenderMesh(meshes["con"], shaders["VertexColor"], glm::vec3(0, 0, 0), modelMatrix);
-    modelMatrix = glm::mat4(1);
-    modelMatrix = glm::translate(modelMatrix, position);
-    modelMatrix = glm::rotate(modelMatrix, unghi, glm::vec3(0, 1, 0));
+    modelMatrix = modelMatrixUniv;
     modelMatrix = glm::translate(modelMatrix, glm::vec3(-2.2, 0.1, 0.3));
     modelMatrix = glm::rotate(modelMatrix, RADIANS(90.0f), glm::vec3(0, 1, 0));
     modelMatrix = glm::scale(modelMatrix, glm::vec3(0.15, 0.15, 0.4));
+    modelMatrix = glm::scale(modelMatrix, glm::vec3(dim / 2.45, dim / 2.45, dim / 2.45));
     RenderMesh(meshes["con"], shaders["VertexColor"], glm::vec3(0, 0, 0), modelMatrix);
 
     // aripi
-    modelMatrix = glm::mat4(1);
-    modelMatrix = glm::translate(modelMatrix, position);
-    modelMatrix = glm::rotate(modelMatrix, unghi, glm::vec3(0, 1, 0));
+    modelMatrix = modelMatrixUniv;
     modelMatrix = glm::translate(modelMatrix, glm::vec3(-1.4, 0.1, 0));
     modelMatrix = glm::rotate(modelMatrix, RADIANS(90.0f), glm::vec3(1, 0, 0));
     modelMatrix = glm::scale(modelMatrix, glm::vec3(1, 1, 0.1));
+    modelMatrix = glm::scale(modelMatrix, glm::vec3(dim / 2.45, dim / 2.45, dim / 2.45));
     RenderMesh(meshes["prisma_triunghiulara"], shaders["VertexColor"], glm::vec3(0, 0, 0), modelMatrix);
-    modelMatrix = glm::mat4(1);
-    modelMatrix = glm::translate(modelMatrix, position);
-    modelMatrix = glm::rotate(modelMatrix, unghi, glm::vec3(0, 1, 0));
+    modelMatrix = modelMatrixUniv;
     modelMatrix = glm::translate(modelMatrix, glm::vec3(-1.4, 0, 0));
     modelMatrix = glm::rotate(modelMatrix, RADIANS(-90.0f), glm::vec3(1, 0, 0));
     modelMatrix = glm::scale(modelMatrix, glm::vec3(1, 1, 0.1));
+    modelMatrix = glm::scale(modelMatrix, glm::vec3(dim / 2.45, dim / 2.45, dim / 2.45));
     RenderMesh(meshes["prisma_triunghiulara"], shaders["VertexColor"], glm::vec3(0, 0, 0), modelMatrix);
 
 }
