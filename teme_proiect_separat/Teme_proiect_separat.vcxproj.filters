@@ -22,6 +22,12 @@
     <Filter Include="Teme\Tema1\drawings">
       <UniqueIdentifier>{601a203c-1713-4fec-acde-c9c3a2f04466}</UniqueIdentifier>
     </Filter>
+    <Filter Include="LABURI_INTERZISE">
+      <UniqueIdentifier>{44cd8cd4-fdb5-4dd2-8686-7cdaa8eeb731}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="LABURI_INTERZISE\lab5">
+      <UniqueIdentifier>{d35b56d8-cfb9-4bf6-b706-705fab31f21e}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\src\lab_m1\Tema1\Backend.cpp">
@@ -35,6 +41,9 @@
     </ClCompile>
     <ClCompile Include="..\src\lab_m1\Tema1\desene.cpp">
       <Filter>Teme\Tema1\drawings</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\lab_m1\lab5\lab5.cpp">
+      <Filter>LABURI_INTERZISE\lab5</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -52,6 +61,12 @@
     </ClInclude>
     <ClInclude Include="..\src\lab_m1\Tema1\desene.h">
       <Filter>Teme\Tema1\drawings</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\lab_m1\lab5\lab5.h">
+      <Filter>LABURI_INTERZISE\lab5</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\lab_m1\lab5\lab_camera.h">
+      <Filter>LABURI_INTERZISE\lab5</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

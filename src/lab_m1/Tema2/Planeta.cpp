@@ -34,7 +34,7 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		G = 0.8;
 		B = 0.4;
 		this->dim = 1;
-		this->viteza = 40;
+		this->viteza = 30;
 		attack = 15;
 		nr_sateliti = 1;
 		break;
@@ -46,7 +46,7 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		G = 0.5;
 		B = 0.6;
 		this->dim = 2;
-		this->viteza = 30;
+		this->viteza = 20;
 		attack = 15;
 		nr_sateliti = 1;
 		break;
@@ -59,7 +59,7 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		B = 0.2;
 		attack = 15;
 		this->dim = 4;
-		this->viteza = 20;
+		this->viteza = 10;
 		nr_sateliti = 1;
 		break;
 	}
@@ -71,7 +71,7 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		B = 0;
 		attack = 15;
 		this->dim = 5;
-		this->viteza = 15;
+		this->viteza = 5;
 		nr_sateliti = 1;
 		break;
 	}
@@ -83,21 +83,22 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		B = 0.6;
 		attack = 15;
 		this->dim = 2.5;
-		this->viteza = 70;
+		this->viteza = 20;
 		nr_sateliti = 1;
 		break;
 	}
 	//satelit
 	case 6:
 	{
-		R = 0.2;
-		G = 0.2;
-		B = 0.6;
+		// fac satelitii de nuante de albastru inchis
+		R = rand() / (float)RAND_MAX;
+		G = R + 0.2;
+		B = 1;
 		attack = 15;
 		// distanta pana la centrul planetei mama
 		this->raza = dim_parinte + 2;
 		this->dim = dim_parinte / 3.0;
-		this->viteza = 200 - (10 * dim_parinte);
+		this->viteza = 150 - (10 * dim_parinte);
 		break;
 	}
 	// asteroid

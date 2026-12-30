@@ -184,8 +184,7 @@ bool Backend::rezolva_sfere_de_colziune(glm::vec3& pozitie_obiect_1, Planeta& ob
 		pozitie_obiect_1 += (pozitie_obiect_1 - glm::vec3(obiect2.x, obiect2.y, obiect2.z)) /
 							sqrt(distanta_pana_la_obiect2_pow2) * (raza_1 + raza_2 - sqrt(distanta_pana_la_obiect2_pow2));
 		
-		// daca obiectul1 e proiectil si
-		// daca obiectul 2 este asteroid sau racheta, atunci trebuie marcat ca distrus
+		// daca obiectul1 e proiectil si obiectul 2 este asteroid sau racheta, atunci trebuie marcat ca distrus
 		if (tip_obiect_1 == 2 && (obiect2.tip == 7 || obiect2.tip == 8))
 			obiect2.distrus = true;
 

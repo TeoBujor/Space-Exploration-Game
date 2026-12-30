@@ -2,7 +2,7 @@
 
 // fisier Tema2
 #include "components/simple_scene.h"
-#include "lab_m1/lab5/lab_camera.h"
+#include "lab_m1/Tema2/lab_camera.h"
 #include "Backend.h"
 
 namespace m1

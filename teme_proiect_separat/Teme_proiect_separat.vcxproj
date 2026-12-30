@@ -19,12 +19,15 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\src\lab_m1\lab5\lab5.cpp" />
     <ClCompile Include="..\src\lab_m1\Tema1\Backend.cpp" />
     <ClCompile Include="..\src\lab_m1\Tema1\Carte.cpp" />
     <ClCompile Include="..\src\lab_m1\Tema1\desene.cpp" />
     <ClCompile Include="..\src\lab_m1\Tema1\Tema1.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\src\lab_m1\lab5\lab5.h" />
+    <ClInclude Include="..\src\lab_m1\lab5\lab_camera.h" />
     <ClInclude Include="..\src\lab_m1\Tema1\Backend.h" />
     <ClInclude Include="..\src\lab_m1\Tema1\Carte.h" />
     <ClInclude Include="..\src\lab_m1\Tema1\desene.h" />
