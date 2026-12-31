@@ -47,6 +47,9 @@ void Tema2::Init()
     Mesh* con = forme::Con("con", default_corner, 2, glm::vec3(0.6, 0.2, 1), true);
     AddMeshToList(con);
 
+    Mesh* inel = forme::Inel("inel", default_corner, 1.4, glm::vec3(1, 0.6, 0), true);
+    AddMeshToList(inel);
+
     Mesh* prisma_triunghiulara = forme::prisma_triunghiulara_dreptunghica("prisma_triunghiulara",
         default_corner, 2, glm::vec3(1, 0, 0), true);
     AddMeshToList(prisma_triunghiulara);
@@ -54,8 +57,6 @@ void Tema2::Init()
 
     length = 6.0f;
     height = 3.0f;
-
-
     // TODO(student): After you implement the changing of the projection
     // parameters, remove hardcodings of these parameters
     fov = RADIANS(60);
@@ -82,12 +83,8 @@ void Tema2::Update(float deltaTimeSeconds)
     glm::vec3 pozitia_rachetei = camera->position + camera->forward * glm::vec3(7) - camera->up * glm::vec3(2);
     //camera->position()
     backend.rezolva_coliziuni(pozitia_rachetei, camera->position);
-    backend.curata_obiectele_distruse(pozitia_rachetei);
 
-
-    
-
-    glm::mat4 modelMatrix, modelMatrixSateliti, modelMatrixAux;
+    glm::mat4 modelMatrix, modelMatrixSateliti, modelMatrixAux, modelMatrixInel;
     int i;
 
     // desenez tepii soarelui
@@ -107,6 +104,16 @@ void Tema2::Update(float deltaTimeSeconds)
         modelMatrixAux = modelMatrix;
         modelMatrix = glm::scale(modelMatrix, glm::vec3(planeta.dim));
         RenderMesh(meshes["sphere"], shaders["Color"], glm::vec3(planeta.R, planeta.G, planeta.B), modelMatrix);
+
+        // desenez inelul pentru a doua planeta
+        if (planeta.inel == 2) {
+            modelMatrixInel = modelMatrixAux;
+            modelMatrixInel = glm::rotate(modelMatrixInel, RADIANS(70), glm::vec3(1, 0, 0));
+            //modelMatrix = glm::translate(modelMatrix, glm::vec3(0, 0, 20));
+            modelMatrixInel = glm::scale(modelMatrixInel, glm::vec3(1.4, 1.4, 1));
+            RenderMesh(meshes["inel"], shaders["VertexColor"], glm::vec3(0, 0, 0), modelMatrixInel);
+        }
+
         for (Planeta& satelit : planeta.sateliti) {
             satelit.unghi += satelit.viteza * deltaTimeSeconds;
             modelMatrixSateliti = modelMatrixAux;
@@ -141,7 +148,7 @@ void Tema2::Update(float deltaTimeSeconds)
         RenderMesh(meshes["sphere"], shaders["Color"], glm::vec3(asteroid.R, asteroid.G, asteroid.B), modelMatrix);
 
         if (asteroid.distrus) {
-            asteroid.dim -= asteroid.dim / 20;
+            asteroid.dim -= asteroid.dim * 1.4 * deltaTimeSeconds;
             asteroid.timp_ramas -= deltaTimeSeconds;
         }
     }
@@ -167,7 +174,7 @@ void Tema2::Update(float deltaTimeSeconds)
             nava_autonoma.vector_viteza, nava_autonoma.dim, nava_autonoma.R, nava_autonoma.G, nava_autonoma.B);
 
         if (nava_autonoma.distrus) {
-            nava_autonoma.dim -= nava_autonoma.dim / 20;
+            nava_autonoma.dim -= nava_autonoma.dim * 3 * deltaTimeSeconds;
             nava_autonoma.timp_ramas -= deltaTimeSeconds;
         }
     }
@@ -188,6 +195,12 @@ void Tema2::Update(float deltaTimeSeconds)
 
     if (backend.viata_jucator > 0) {
         deseneaza_racheta(pozitia_rachetei, glm::vec3(camera->forward[0], 0, camera->forward[2]), 2.45, 1.0, 0.0, 0.0);
+
+        //camera->MoveForward(deltaTimeSeconds * backend.viteza[0]);
+        //camera->TranslateRight(deltaTimeSeconds * backend.viteza[1]);
+        //camera->TranslateUpward(deltaTimeSeconds * backend.viteza[2]);
+
+        camera->position += backend.viteza * deltaTimeSeconds;
         
         // deseneaza bara de viata
         modelMatrix = glm::mat4(1);
@@ -243,68 +256,100 @@ void Tema2::RenderMesh(Mesh * mesh, Shader * shader, glm::vec3 color, const glm:
 void Tema2::OnInputUpdate(float deltaTime, int mods)
 {
     
-        float cameraSpeed = 3.0f;
-        glm::vec3 acceleratie;
+        glm::vec3 acceleratie = glm::vec3(0, 0, 0);
 
-        if (window->KeyHold(GLFW_KEY_W)) {
-            // TODO(student): Translate the camera forward
-            camera->MoveForward(deltaTime * 5)
-        }
+        if (backend.viata_jucator > 0) {
+            if (window->KeyHold(GLFW_KEY_W)) {
+                // TODO(student): Translate the camera forward
+                acceleratie += glm::vec3(1, 0, 0);
+            }
+            if (window->KeyHold(GLFW_KEY_S)) {
+                // TODO(student): Translate the camera backward
+                acceleratie += glm::vec3(-1, 0, 0);
+            }
+            if (window->KeyHold(GLFW_KEY_E)) {
+                // TODO(student): Translate the camera to the right
+                acceleratie += glm::vec3(0, 1, 0);
+            }
+            if (window->KeyHold(GLFW_KEY_Q)) {
+                // TODO(student): Translate the camera to the left
+                acceleratie += glm::vec3(0, -1, 0);
+            }
+            if (window->KeyHold(GLFW_KEY_LEFT_SHIFT)) {
+                // TODO(student): Translate the camera downward
+                acceleratie += glm::vec3(0, 0, 1);
+            }
+            if (window->KeyHold(GLFW_KEY_Z)) {
+                // TODO(student): Translate the camera upward
+                acceleratie += glm::vec3(0, 0, -1);
+            }
 
-        if (window->KeyHold(GLFW_KEY_Q)) {
-            // TODO(student): Translate the camera to the left
-            camera->TranslateRight(deltaTime * -5);
-        }
+            if (glm::length(acceleratie) > 0.0001f) {
+                acceleratie = glm::normalize(acceleratie);
+            }
+            acceleratie = 
+                glm::vec3(acceleratie[0]) * glm::normalize(glm::vec3(camera->forward[0], 0, camera->forward[2])) +
+                glm::vec3(acceleratie[1]) * camera->right +
+                glm::vec3(0, acceleratie[2], 0);
 
-        if (window->KeyHold(GLFW_KEY_S)) {
-            // TODO(student): Translate the camera backward
-            camera->MoveForward(deltaTime * (- 5));
-        }
+            int T_acceleratia_data_de_propulsoare = 20;
+            backend.viteza += acceleratie * glm::vec3(T_acceleratia_data_de_propulsoare) * deltaTime;
+            float viteza_maxima = 30;
+            if (glm::length(backend.viteza) > viteza_maxima) {
+                cout << "viteza = " << glm::length(backend.viteza) << "\n";
+                backend.viteza = glm::normalize(backend.viteza) * viteza_maxima;
+                cout << "viteza = " << glm::length(backend.viteza) << "\n";
+            }
 
-        if (window->KeyHold(GLFW_KEY_E)) {
-            // TODO(student): Translate the camera to the right
-            camera->TranslateRight(deltaTime * 5);
-        }
+            float B_intensitatea_franarii = 25;
+            if (window->KeyHold(GLFW_KEY_SPACE))
+                if (B_intensitatea_franarii * deltaTime < glm::length(backend.viteza)) {
+                    backend.viteza -= glm::normalize(backend.viteza) * B_intensitatea_franarii * deltaTime;
+                    cout << "viteza = " << glm::length(backend.viteza) << "\n";
+                }
+                else {
+                    backend.viteza *= 0;
+                    cout << "viteza = " << glm::length(backend.viteza) << "\n";
 
-        if (window->KeyHold(GLFW_KEY_LEFT_SHIFT)) {
-            // TODO(student): Translate the camera downward
-            camera->TranslateUpward(deltaTime * 5);
-        }
-
-        if (window->KeyHold(GLFW_KEY_Z)) {
-            // TODO(student): Translate the camera upward
-            camera->TranslateUpward(deltaTime * -5);
-        }
-
-
-        if (backend.viata_jucator <= 0) {
+                }
             if (window->KeyHold(GLFW_KEY_A)) {
-                // TODO(student): Rotate the camera in first-person mode around
-                // OX and OY using `deltaX` and `deltaY`.
-                //camera->RotateFirstPerson_OX(deltaY * sensivityOX * -10);
-                camera->RotateFirstPerson_OY(deltaTime * 2);
+                camera->RotateThirdPerson_OY(deltaTime * 2);
             }
             if (window->KeyHold(GLFW_KEY_D)) {
-                // TODO(student): Rotate the camera in first-person mode around
-                // OX and OY using `deltaX` and `deltaY`.
-                //camera->RotateFirstPerson_OX(deltaY * sensivityOX * -10);
-                camera->RotateFirstPerson_OY(deltaTime * -2);
+                camera->RotateThirdPerson_OY(deltaTime * -2);
             }
         }
         else
         {
-
+            if (window->KeyHold(GLFW_KEY_W)) {
+                // TODO(student): Translate the camera forward
+                camera->MoveForward(deltaTime * 30);
+            }
+            if (window->KeyHold(GLFW_KEY_S)) {
+                // TODO(student): Translate the camera backward
+                camera->MoveForward(deltaTime * (- 30));
+            }
+            if (window->KeyHold(GLFW_KEY_E)) {
+                // TODO(student): Translate the camera to the right
+                camera->TranslateRight(deltaTime * 30);
+            }
+            if (window->KeyHold(GLFW_KEY_Q)) {
+                // TODO(student): Translate the camera to the left
+                camera->TranslateRight(deltaTime * -30);
+            }
+            if (window->KeyHold(GLFW_KEY_LEFT_SHIFT)) {
+                // TODO(student): Translate the camera downward
+                camera->TranslateUpward(deltaTime * 30);
+            }
+            if (window->KeyHold(GLFW_KEY_Z)) {
+                // TODO(student): Translate the camera upward
+                camera->TranslateUpward(deltaTime * -30);
+            }
             if (window->KeyHold(GLFW_KEY_A)) {
-                // TODO(student): Rotate the camera in first-person mode around
-                // OX and OY using `deltaX` and `deltaY`.
-                //camera->RotateFirstPerson_OX(deltaY * sensivityOX * -10);
-                camera->RotateThirdPerson_OY(deltaTime * 2);
+                camera->RotateFirstPerson_OY(deltaTime * 2);
             }
             if (window->KeyHold(GLFW_KEY_D)) {
-                // TODO(student): Rotate the camera in first-person mode around
-                // OX and OY using `deltaX` and `deltaY`.
-                //camera->RotateFirstPerson_OX(deltaY * sensivityOX * -10);
-                camera->RotateThirdPerson_OY(deltaTime * -2);
+                camera->RotateFirstPerson_OY(deltaTime * -2);
             }
         }
 }
@@ -313,7 +358,7 @@ void Tema2::OnInputUpdate(float deltaTime, int mods)
 void Tema2::OnKeyPress(int key, int mods)
 {
     // Add key press event
-    if (key == GLFW_KEY_SPACE)
+    if (key == GLFW_KEY_SPACE && backend.viata_jucator > 0)
     {
         Planeta proiectil = *new Planeta(camera->position + camera->forward * glm::vec3(7 + 2.5) - camera->up * glm::vec3(2),
             glm::vec3(camera->forward[0], 0, camera->forward[2]));
@@ -370,9 +415,11 @@ void Tema2::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods)
 {
     // Add mouse button press event
     //if (button == GLFW_MOUSE_BUTTON_LEFT) {
+    if (backend.viata_jucator > 0) {
         Planeta proiectil = *new Planeta(camera->position + camera->forward * glm::vec3(7 + 2.5) - camera->up * glm::vec3(2),
-                            glm::vec3(camera->forward[0], 0, camera->forward[2]));
+            glm::vec3(camera->forward[0], 0, camera->forward[2]));
         backend.proiectile.push_back(proiectil);
+    }
     //}
 
 }

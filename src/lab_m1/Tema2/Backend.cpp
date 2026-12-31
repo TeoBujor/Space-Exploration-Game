@@ -52,36 +52,37 @@ void Backend::rezolva_coliziuni(glm::vec3 pozitia_rachetei, glm::vec3 &pozitia_c
 	float dim_obiect1 = 2.45;
 
 	// testez coliziunuile rachetei playerului
-	for (Planeta &planeta : planete)
-	{
-		// testez coliziunea cu planetele
-		planeta.x = cos(RADIANS(planeta.unghi)) * planeta.raza;
-		planeta.z = - sin(RADIANS(planeta.unghi)) * planeta.raza;
-		float raza_sfera = planeta.dim * 0.5f;
-		rezolva_sfere_de_colziune(pozitia_rachetei, planeta, dim_obiect1, raza_sfera, 0);
-
-		// testez coliziunea cu satelitii
-		for (Planeta &satelit : planeta.sateliti) {
+	if (viata_jucator > 0) {
+		for (Planeta& planeta : planete)
+		{
 			// testez coliziunea cu planetele
-			satelit.x = cos(RADIANS(satelit.unghi + planeta.unghi)) * satelit.raza + planeta.x;
-			satelit.z = - sin(RADIANS(satelit.unghi + planeta.unghi)) * satelit.raza + planeta.z;
-			rezolva_sfere_de_colziune(pozitia_rachetei, satelit, dim_obiect1, satelit.dim * 0.5f, 0);
-		}
-	}
-	// testez coliziunea cu asteroizii
-	for (Planeta &asteroid : asteroizi)
-	{
-		float raza_sfera = asteroid.dim * 0.5f;
-		rezolva_sfere_de_colziune(pozitia_rachetei, asteroid, dim_obiect1, raza_sfera, 0);
-	}
-	// testez coliziunea cu navele autonome
-	for (Planeta &nava_autonoma : nave_autonome)
-	{
-		float raza_sfera = nava_autonoma.dim * 0.5f;
-		rezolva_sfere_de_colziune(pozitia_rachetei, nava_autonoma, dim_obiect1, raza_sfera, 0);
-	}
-	pozitia_camerei = pozitia_rachetei + dif_camera_racheta;
+			planeta.x = cos(RADIANS(planeta.unghi)) * planeta.raza;
+			planeta.z = -sin(RADIANS(planeta.unghi)) * planeta.raza;
+			float raza_sfera = planeta.dim * 0.5f;
+			rezolva_sfere_de_colziune(pozitia_rachetei, planeta, dim_obiect1, raza_sfera, 0);
 
+			// testez coliziunea cu satelitii
+			for (Planeta& satelit : planeta.sateliti) {
+				// testez coliziunea cu planetele
+				satelit.x = cos(RADIANS(satelit.unghi + planeta.unghi)) * satelit.raza + planeta.x;
+				satelit.z = -sin(RADIANS(satelit.unghi + planeta.unghi)) * satelit.raza + planeta.z;
+				rezolva_sfere_de_colziune(pozitia_rachetei, satelit, dim_obiect1, satelit.dim * 0.5f, 0);
+			}
+		}
+		// testez coliziunea cu asteroizii
+		for (Planeta& asteroid : asteroizi)
+		{
+			float raza_sfera = asteroid.dim * 0.5f;
+			rezolva_sfere_de_colziune(pozitia_rachetei, asteroid, dim_obiect1, raza_sfera, 0);
+		}
+		// testez coliziunea cu navele autonome
+		for (Planeta& nava_autonoma : nave_autonome)
+		{
+			float raza_sfera = nava_autonoma.dim * 0.5f;
+			rezolva_sfere_de_colziune(pozitia_rachetei, nava_autonoma, dim_obiect1, raza_sfera, 0);
+		}
+		pozitia_camerei = pozitia_rachetei + dif_camera_racheta;
+	}
 
 
 
@@ -154,8 +155,10 @@ void Backend::rezolva_coliziuni(glm::vec3 pozitia_rachetei, glm::vec3 &pozitia_c
 		{
 			float raza_sfera = asteroid.dim * 0.5f;
 			lovit = rezolva_sfere_de_colziune(pozitie_proiectil, asteroid, proiectil.dim * 0.5f, raza_sfera, 2);
-			if (lovit)
+			if (lovit) {
 				proiectil.distrus = true;
+				break;
+			}
 		}
 		// testez coliziunea cu navele autonome
 		for (Planeta& nava_autonoma : nave_autonome)
@@ -168,11 +171,14 @@ void Backend::rezolva_coliziuni(glm::vec3 pozitia_rachetei, glm::vec3 &pozitia_c
 		
 	}
 
-	curata_obiectele_distruse(pozitia_rachetei);
+	curata_obiectele_distruse();
 }
 
 // functia returneaza adevarat daca a avut loc o coliziune
 bool Backend::rezolva_sfere_de_colziune(glm::vec3& pozitie_obiect_1, Planeta& obiect2, float raza_1, float raza_2, int tip_obiect_1) {
+
+	if (obiect2.distrus)
+		return false;
 
 	float distanta_pana_la_obiect2_pow2 = 
 		(pozitie_obiect_1[0] - obiect2.x) * (pozitie_obiect_1[0] - obiect2.x) +
@@ -185,8 +191,24 @@ bool Backend::rezolva_sfere_de_colziune(glm::vec3& pozitie_obiect_1, Planeta& ob
 							sqrt(distanta_pana_la_obiect2_pow2) * (raza_1 + raza_2 - sqrt(distanta_pana_la_obiect2_pow2));
 		
 		// daca obiectul1 e proiectil si obiectul 2 este asteroid sau racheta, atunci trebuie marcat ca distrus
-		if (tip_obiect_1 == 2 && (obiect2.tip == 7 || obiect2.tip == 8))
+		if (tip_obiect_1 == 2 && (obiect2.tip == 7 || obiect2.tip == 8)) {
 			obiect2.distrus = true;
+			// daca e asteroid, atunci desenez particulele de distrugere
+			if (obiect2.tip == 7) {
+				int i;
+				for (i = 1; i <= 30; i++)
+				{
+					Planeta* particula;
+					particula = new Planeta(7, i, i);
+					particula->x = obiect2.x;
+					particula->y = obiect2.y;
+					particula->z = obiect2.z;
+					particula->distrus = true;
+					particula->dim = 1 + obiect2.dim * rand() / (float)RAND_MAX;
+					asteroizi.push_back(*particula);
+				}
+			}
+		}
 
 		// daca e racheta playerului
 		if (!obiect2.in_contact && tip_obiect_1 == 0) {
@@ -221,7 +243,7 @@ bool Backend::rezolva_sfere_de_colziune(glm::vec3& pozitie_obiect_1, Planeta& ob
 
 
 
-void Backend::curata_obiectele_distruse(glm::vec3 pozitia_rachetei) {
+void Backend::curata_obiectele_distruse() {
 	int i;
 
 	for (i = 0; i < proiectile.size(); i++) {

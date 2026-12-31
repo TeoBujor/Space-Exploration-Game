@@ -117,8 +117,9 @@ Planeta::Planeta(int tip, int inel, float dim_parinte) {
 		z = (rand() / (float)RAND_MAX - 0.5) * 100;
 		
 		this->dim = rand() / (float)RAND_MAX * 10;
-		vector_viteza = glm::vec3(2 + rand() / (float)RAND_MAX * 10, 2 + rand() / (float)RAND_MAX * 10, 
-										   2 + rand() / (float)RAND_MAX * 10);
+		vector_viteza = glm::vec3(2 + rand() / (float)RAND_MAX * 10,
+								  2 + rand() / (float)RAND_MAX * 10, 
+								  2 + rand() / (float)RAND_MAX * 10);
 		
 		attack = 10;
 		//life = 3;

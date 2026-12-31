@@ -18,7 +18,7 @@ public:
 	int attack, life;
 	bool distrus;
 	bool in_contact = false;
-	float timp_ramas = 0.5f;
+	float timp_ramas = 2.0f;
 	float R, G, B;
 	float x, y, z;
 	

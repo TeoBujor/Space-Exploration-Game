@@ -89,7 +89,6 @@ Mesh* forme::Con(
 
 
 
-
 Mesh* forme::prisma_triunghiulara_dreptunghica(
     const std::string& name,
     glm::vec3 leftBottomCorner,
@@ -136,6 +135,47 @@ Mesh* forme::prisma_triunghiulara_dreptunghica(
 
     triangle->InitFromData(vertices, indices);
     return triangle;
+}
+
+
+
+
+// desenez Con
+Mesh* forme::Inel(
+    const std::string& name,
+    glm::vec3 leftBottomCorner,
+    float parameter,
+    glm::vec3 color,
+    bool fill)
+{
+    glm::vec3 corner = leftBottomCorner;
+    std::vector<VertexFormat> vertices;
+    std::vector<unsigned int> indices; int index = 0;
+    float x, y, grosime = parameter, raza_mica = 1;
+
+    float unghi;
+
+    for (unghi = 0; unghi < 360; unghi += 5) {
+        x = sin(RADIANS(unghi)) * raza_mica;
+        y = cos(RADIANS(unghi)) * raza_mica;
+        vertices.push_back(VertexFormat(glm::vec3(x, y, 0), color));
+        indices.push_back(index);
+        index++;
+
+        vertices.push_back(VertexFormat(glm::vec3(x * grosime, y * grosime, 0), color));
+        indices.push_back(index);
+        index++;
+    
+    }
+
+    //repet prima pereche pentru inchiderea benzii
+    indices.push_back(0);
+    indices.push_back(1);
+
+    Mesh* inel = new Mesh(name);
+    inel->SetDrawMode(GL_TRIANGLE_STRIP);
+    inel->InitFromData(vertices, indices);
+    return inel;
 }
 
 

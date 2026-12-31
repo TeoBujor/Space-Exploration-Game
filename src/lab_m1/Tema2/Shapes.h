@@ -13,6 +13,8 @@ namespace forme
     Mesh* Con(const std::string& name, glm::vec3 leftBottomCorner, float parameter, glm::vec3 color, bool fill = false);
     Mesh* prisma_triunghiulara_dreptunghica(const std::string& name, glm::vec3 leftBottomCorner, float length, glm::vec3 color, bool fill = false);
 
+    Mesh* Inel(const std::string& name, glm::vec3 leftBottomCorner, float parameter, glm::vec3 color, bool fill = false);
+
 
     //Mesh* CreateSquare(const std::string& name, glm::vec3 leftBottomCorner, float length, glm::vec3 color, bool fill = false);
     //Mesh* CreateRectangle(const std::string& name, glm::vec3 leftBottomCorner, float length, float width, glm::vec3 color, bool fill = false);
